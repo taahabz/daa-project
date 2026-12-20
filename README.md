@@ -17,18 +17,17 @@ On IBM's HI-Small file (5,078,345 transfers, 0.1% laundering):
 
 The data is synthetic, and the settings were tuned on HI-Small. See the [paper](paper/LaunderLens.pdf) for the full results and limits.
 
-## Documents
+## What is here
 
-| File | Read it for |
+| Folder or file | Contents |
 |---|---|
-| [paper/LaunderLens.pdf](paper/LaunderLens.pdf) | The paper: method, proofs, results and limits |
-| [docs/PLAN.md](docs/PLAN.md) | What we build, in what order, and what to cut if time runs short |
-| [docs/DESIGN.md](docs/DESIGN.md) | Code layout, data structures, exact algorithm definitions |
-| [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Dataset checks, experiments, metrics, results tables |
-| [docs/PROPOSAL_FIXES.md](docs/PROPOSAL_FIXES.md) | Mistakes in the proposal to correct before submitting |
-| [CLAUDE.md](CLAUDE.md) | Rules for AI-assisted work in this folder |
-
-The original proposal is the `.docx` in this folder.
+| [paper/LaunderLens.pdf](paper/LaunderLens.pdf) | The research paper, with its LaTeX source beside it |
+| `launderlens/` | The algorithms, written from scratch |
+| `app.py`, `dashboard/` | The dashboard and its live analysis |
+| `experiments/` | Scripts that produce every result, chart and table |
+| `results/` | The measured results |
+| `tests/` | Checks against brute force and NetworkX |
+| `examples/` | A 16-transfer teaching example |
 
 ## Algorithms
 
