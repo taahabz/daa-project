@@ -101,14 +101,14 @@ def _match(df, patterns_path):
     return attempts, unmatched
 
 
-def load(folder, name):
-    """Load <name>_Trans.csv and <name>_Patterns.txt from folder."""
+def load(folder, name, cache=True):
+    """Load <name>_Trans.csv, and <name>_Patterns.txt if it exists."""
     trans, patterns = Path(folder) / f"{name}_Trans.csv", Path(folder) / f"{name}_Patterns.txt"
-    cache = Path(folder) / f"{name}.cache.npz"
+    store = Path(folder) / f"{name}.cache.npz"
     stamp = str([CACHE_VERSION] + [(p.stat().st_size, p.stat().st_mtime_ns)
-                                   for p in (trans, patterns)])
-    if cache.exists():
-        z = np.load(cache, allow_pickle=False)
+                                   for p in (trans, patterns) if p.exists()])
+    if cache and store.exists():
+        z = np.load(store, allow_pickle=False)
         if str(z["stamp"]) == stamp:
             parts = np.split(z["attempt_eids"], np.cumsum(z["attempt_sizes"])[:-1])
             return Dataset(name, z["src"], z["dst"], z["time"], z["label"], z["amount"],
@@ -117,7 +117,7 @@ def load(folder, name):
                            int(z["unmatched"]))
 
     df = _read(trans)
-    attempts, unmatched = _match(df, patterns)
+    attempts, unmatched = _match(df, patterns) if patterns.exists() else ([], 0)
     when = pd.to_datetime(df.time, format=TIME_FORMAT)
     start = when.min()
     codes, accts = pd.factorize(pd.concat([df.from_acct, df.to_acct], ignore_index=True))
@@ -132,7 +132,9 @@ def load(folder, name):
                 df.paid_cur.cat.codes.to_numpy(),
                 np.asarray(df.paid_cur.cat.categories, dtype=str), names,
                 start.strftime(TIME_FORMAT), attempts, unmatched)
-    np.savez(cache, stamp=stamp, src=d.src, dst=d.dst, time=d.time, label=d.label,
+    if not cache:
+        return d
+    np.savez(store, stamp=stamp, src=d.src, dst=d.dst, time=d.time, label=d.label,
              amount=d.amount, currency=d.currency, currencies=d.currencies, accounts=d.accounts, start=d.start,
              attempt_kinds=np.array([k for k, _ in attempts], dtype=str),
              attempt_sizes=np.array([len(e) for _, e in attempts], dtype=np.int64),

@@ -1,0 +1,338 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,tikz,cite,url,microtype}
+\usepackage{algorithm,algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{figures/}}
+\definecolor{a3}{HTML}{F47230}
+\definecolor{a4}{HTML}{257DE0}
+\definecolor{a5}{HTML}{00B894}
+\definecolor{a7}{HTML}{0E3D7E}
+\definecolor{ink}{HTML}{191919}
+\definecolor{mute}{HTML}{666666}
+\hypersetup{pdftitle={LaunderLens: Time-Ordered Cycle Search for Detecting Money-Laundering Rings},
+  pdfauthor={Muhammad Tuaha, Muhammad Taaha Bin Zaheer, Muhammad Hamza Faisal}}
+\newtheorem{theorem}{Theorem}
+\makeatletter
+\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
+\makeatother
+\newcommand{\bigO}{\mathcal{O}}
+
+\begin{document}
+\title{LaunderLens: Time-Ordered Cycle Search for Detecting Money-Laundering Rings}
+\author{%
+\IEEEauthorblockN{Muhammad Tuaha}
+\IEEEauthorblockA{Roll No. 463124}
+\and
+\IEEEauthorblockN{Muhammad Taaha Bin Zaheer}
+\IEEEauthorblockA{Roll No. 465788}
+\and
+\IEEEauthorblockN{Muhammad Hamza Faisal}
+\IEEEauthorblockA{Roll No. 480035}
+\linebreakand
+\IEEEauthorblockA{CS-251 Design and Analysis of Algorithms\\
+National University of Sciences and Technology (NUST), Pakistan}}
+\maketitle
+
+\begin{abstract}
+Money launderers pass funds through rings of accounts so that each transfer looks ordinary. We test whether requiring money to move \emph{forward in time} around a ring detects laundering better than looking for rings alone. We implement Tarjan's component filter, Johnson's cycle enumeration, hop-bounded and time-ordered cycle searches, and a sliding-window fan detector from scratch, and evaluate them on IBM's synthetic banking data with 5.08 million transfers. Time-ordered cycles double the precision of plain cycles (9.2\% against 4.6\%) and recover 49 of 54 labelled rings. A control that keeps the time window but drops the order shows that the window causes most of this gain. Filtering by strongly connected components removes 95\% of accounts in about a second and makes the search feasible. Finding account loops first and checking times second gives identical flags in 1.5\,s instead of 15.4\,s. The most precise detector was not a cycle search: joining fan-outs to fan-ins reached 77.9\% precision, and 61.9\% on a held-out dataset. We also show that this dataset's row order leaks its labels, which can inflate scores.
+\end{abstract}
+\begin{IEEEkeywords}
+anti-money laundering, temporal graphs, cycle enumeration, strongly connected components, graph algorithms
+\end{IEEEkeywords}
+
+\section{Introduction}
+Laundering hides the origin of money by moving it through many accounts. Some schemes send it around a loop so that it returns looking clean. Others split it among many accounts and collect it again. No single transfer is suspicious; the shape they form together is.
+
+A bank's transfers form a directed graph, so a ring is a cycle. However, many cycles are harmless or impossible as money trails. In Fig.~\ref{fig:idea}, both graphs have the same shape, but only in the left one could the same money have travelled all the way around. This suggests our central claim: \emph{requiring transfers to move forward in time finds laundering more precisely, and with less work, than looking for loops alone.}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[v/.style={circle,draw=ink,thick,minimum size=6mm,inner sep=0,font=\small},
+  e/.style={-{Stealth[length=2mm]},very thick,shorten >=1pt,shorten <=1pt},l/.style={font=\footnotesize,ink}]
+\foreach \x/\c/\ta/\tb/\tc/\t in {0/a4/1/5/9/{Forward in time: money can return},4.3/a3/9/5/1/{Same shape, impossible trail}}{
+ \begin{scope}[xshift=\x cm]
+ \node[v](A) at (0,1.5){A};\node[v](B) at (1.1,0){B};\node[v](C) at (-1.1,0){C};
+ \draw[e,\c](A)--node[l,right=1pt]{\ta\,h}(B);
+ \draw[e,\c](B)--node[l,below]{\tb\,h}(C);
+ \draw[e,\c](C)--node[l,left=1pt]{\tc\,h}(A);
+ \node[font=\footnotesize] at (0,-.85){\t};
+ \end{scope}}
+\end{tikzpicture}
+\caption{Two loops with the same shape. Labels give the hour of each transfer. On the right, no choice of starting account gives increasing times.}
+\label{fig:idea}
+\end{figure}
+
+We ask four questions. \textbf{RQ1:} does time order raise precision, and what recall does it cost? \textbf{RQ2:} how do the searches scale to 5 million transfers? \textbf{RQ3:} how much work does a strongly-connected-component (SCC) filter save, and does it lose cycles? \textbf{RQ4:} which laundering patterns do cycles miss?
+
+Our contributions are:
+\begin{itemize}
+\item a control experiment that separates the effect of the time \emph{window} from that of time \emph{order}, which are usually introduced together;
+\item a loops-first temporal search that is about ten times faster than our direct search, with the same flags and a correctness proof;
+\item a comparison of cycle and fan-based detectors on 5 million transfers, with settings frozen before a held-out test;
+\item evidence that the benchmark's row order leaks its labels.
+\end{itemize}
+Temporal cycle search itself is not new~\cite{kumar2018,blanusa2023}.
+
+\section{Related Work}
+Tarjan finds strongly connected components in linear time~\cite{tarjan1972}. Johnson lists all simple cycles in time proportional to their number~\cite{johnson1975}, which can be exponential. 2SCENT enumerates simple temporal cycles within a time window~\cite{kumar2018}, and Blanu\v{s}a et al.\ give parallel algorithms for simple, temporal and hop-constrained cycles~\cite{blanusa2023}. Temporal motifs generalise the idea to other small ordered patterns~\cite{paranjape2017}. Altman et al.\ published the synthetic transaction data that we use, with labelled laundering patterns~\cite{altman2023}. We do not propose a faster general enumerator. We measure what each temporal constraint contributes to detection.
+
+\section{Problem Definition}
+Transfers form a directed temporal multigraph $G=(V,E)$. Each account is a vertex and each transfer is an edge $(u,v,t)$; parallel edges are kept. We write $n$ for accounts, $m$ for transfers, $C$ for the number of simple cycles, $L$ for the maximum number of hops and $w$ for the time window.
+
+A \emph{simple cycle} returns to its start and repeats no other account. A \emph{temporal cycle} is a simple cycle whose transfer times strictly increase from its first transfer to its last, all within $w$. A \emph{fan-out} is an account that pays at least $k$ distinct accounts within $w$; a \emph{fan-in} is the reverse. In \emph{scatter-gather}, the receivers of a fan-out later pay one common account. In \emph{gather-scatter}, one account has a fan-in followed by a fan-out.
+
+Listing all cycles takes $\Omega(C)$ time, and $C$ can be exponential in $n$. Deciding whether a cycle with exactly $k$ hops exists is NP-complete for general $k$, since $k=n$ is the Hamiltonian cycle problem. We therefore bound $L$ and $w$.
+
+\section{Algorithms}
+Fig.~\ref{fig:pipeline} shows the system and Table~\ref{tab:complexity} lists the algorithms. All are written from scratch in Python, without recursion.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[b/.style={draw=#1,fill=#1!10,thick,rounded corners=2pt,align=center,font=\footnotesize,minimum height=8.5mm,text width=24mm,inner sep=2pt},
+ b/.default=mute,e/.style={-{Stealth[length=2mm]},thick,mute}]
+\node[b,text width=30mm](g) at (0,0){Transfers,\\sorted by time};
+\node[b=a4](s) at (-2.1,-1.4){A1: SCC filter};
+\node[b=a4](c) at (-2.1,-2.8){A2, A3, A4, A7\\cycle searches};
+\node[b=a5](f) at (2.1,-1.4){A5: fan-in and\\fan-out sweep};
+\node[b=a5](j) at (2.1,-2.8){Scatter-gather,\\gather-scatter joins};
+\node[b,text width=30mm](o) at (0,-4.2){Flagged transfers,\\scored on labels};
+\draw[e](g)-|(s);\draw[e](g)-|(f);\draw[e](s)--(c);\draw[e](f)--(j);
+\draw[e](c)|-(o);\draw[e](j)|-(o);
+\end{tikzpicture}
+\caption{The detection pipeline. The fan detector uses the full graph, because an account that only splits money may lie on no cycle and would be removed by the filter. The labels are used only to choose settings and to score.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[t]
+\caption{Algorithms and worst-case costs}
+\label{tab:complexity}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+& Algorithm & Time & Extra space \\
+\midrule
+A1 & Tarjan's SCC filter & $\bigO(n+m)$ & $\bigO(n)$ \\
+A2 & Johnson & $\bigO((n+m)(C+1))$ & $\bigO(n+m)$ \\
+A3 & Hop-bounded DFS & $\bigO(n\,d^{L})$ & $\bigO(L)$ \\
+A3w & A3 + window (control) & $\bigO(m\,D_w^{L-1})$ & $\bigO(L)$ \\
+A4 & Temporal search & $\bigO(m\,d_w^{L-1}\log d)$ & $\bigO(L)$ \\
+A5 & Fan sweep & $\bigO(m\log m)$ & $\bigO(m)$ \\
+A6 & Brute force (tests only) & $\bigO(n!)$ & $\bigO(n)$ \\
+A7 & Loops-first temporal & A3 $+\sum\bigO(s\ell\log s+T)$ & $\bigO(m+\text{loops})$ \\
+\bottomrule
+\end{tabular}\\[3pt]
+\parbox{\columnwidth}{\scriptsize $d$: maximum number of transfers leaving one account. $d_w$, $D_w$: the most that can extend a path within the window, counting only later transfers ($d_w$) or all of them ($D_w$). For each loop in A7, $\ell$ is its number of hops, $s$ the transfers along it and $T$ the transfers marked, with repeats. Space excludes the graph and the output. A5's joins cost extra, depending on the partners of the flagged accounts.}
+\end{table}
+
+\subsection{Filter and Structural Baselines (A1--A3)}
+A1 keeps a transfer only if both ends are in the same strongly connected component. A2 is Johnson's algorithm, the exact baseline. A3 is a depth-first search limited to $L$ hops that visits only higher-numbered accounts than its start, so each loop is found once. A2 and A3 ignore time. They merge repeated transfers between two accounts into one link and flag every transfer along a loop.
+
+\subsection{Temporal Cycle Search (A4)}
+A4 starts once from every transfer and extends the path only along transfers that are later than the last one and inside the window (Algorithm~\ref{alg:a4}). Each account's transfers are sorted by time, so the first usable one is found by binary search and the scan stops at the end of the window. The control A3w keeps the window but drops the order, so comparing A3, A3w and A4 shows what each constraint adds.
+
+\begin{algorithm}[t]
+\caption{Temporal cycle search (A4)}\label{alg:a4}
+\footnotesize
+\begin{algorithmic}[1]
+\For{each transfer $(s,v,t_0)$ with $s\neq v$}
+  \State $P\gets[s,v]$;\ \Call{Extend}{$v,t_0$}
+\EndFor
+\Procedure{Extend}{$v,t_{\text{last}}$}
+  \For{each $(v,x,t)$ with $t_{\text{last}}<t\le t_0+w$}
+    \If{$x=s$} report the cycle
+    \ElsIf{$|P|<L$ and $x\notin P$}
+      \State push $x$;\ \Call{Extend}{$x,t$};\ pop $x$
+    \EndIf
+  \EndFor
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Loops-First Temporal Search (A7)}
+When two accounts trade many times, every transfer starts its own branch in A4. A7 avoids this by separating two questions: which accounts form a loop, and whether the times fit. It first lists loops with A3. Then, for each loop and each possible first transfer, it makes two passes (Fig.~\ref{fig:passes}, Algorithm~\ref{alg:a7}). The forward pass takes the earliest usable transfer at each hop. If the trip fits in the window, the backward pass finds the latest usable transfer at each hop. Every transfer between these limits lies on a valid trip.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.062\columnwidth,y=6.5mm]
+\foreach \y/\t in {3/{$u_0\to u_1$},2/{$u_1\to u_2$},1/{$u_2\to u_0$}}{\draw[mute!45](0,\y)--(12.6,\y);\node[left,font=\footnotesize] at (0,\y){\t};}
+\draw[dashed,mute](12,.4)--(12,3.5) node[above,font=\scriptsize]{$t_0+w$};
+\draw[dashed,mute](1,.4)--(1,3.5) node[above,font=\scriptsize]{$t_0$};
+\foreach \x/\y in {1/3,3/2,6/2,8/2,5/1,10/1}\fill[a4](\x,\y) circle(2.2pt);
+\foreach \x/\y in {.5/2,11/2,2/1,12.5/1}\draw[mute,fill=white,thick](\x,\y) circle(2.2pt);
+\draw[a7,very thick,-{Stealth[length=2mm]},shorten >=3pt,shorten <=3pt](1,3)--(3,2);
+\draw[a7,very thick,-{Stealth[length=2mm]},shorten >=3pt,shorten <=3pt](3,2)--(5,1);
+\draw[a3,very thick,-{Stealth[length=2mm]},shorten >=3pt,shorten <=3pt](10,1)--(8,2);
+\node[font=\scriptsize,a7] at (2.9,1.35){earliest};\node[font=\scriptsize,a3!85!black] at (9.9,1.65){latest};
+\draw[-{Stealth[length=2mm]},mute](0,.4)--(12.8,.4) node[below left,font=\scriptsize]{time};
+\end{tikzpicture}
+\caption{The two passes of A7 on one loop, starting from the transfer at $t_0$. Each row is one hop. Filled transfers lie on some valid trip and are flagged; hollow ones cannot.}
+\label{fig:passes}
+\end{figure}
+
+\begin{algorithm}[t]
+\caption{Time check for one loop (A7)}\label{alg:a7}
+\footnotesize
+\begin{algorithmic}[1]
+\Require $H_0,\dots,H_{\ell-1}$: sorted transfers of each hop
+\For{each rotation of the hops and each $(t_0,e_0)\in H_0$}
+  \State $a_0\gets t_0$
+  \For{$i=1$ to $\ell-1$}
+    \State $a_i\gets$ earliest time in $H_i$ after $a_{i-1}$
+    \State if none, or $a_i>t_0+w$: try the next $(t_0,e_0)$
+  \EndFor
+  \State flag $e_0$;\ $b\gets$ just after $t_0+w$
+  \For{$i=\ell-1$ down to $1$}
+    \State flag all of $H_i$ with time strictly between $a_{i-1}$ and $b$
+    \State $b\gets$ latest time just flagged
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Fan Detector and Joins (A5)}
+Two pointers sweep each account's transfers in time order while a hash map counts distinct partners in the window. Many ordinary businesses also pay or collect from many accounts, so a fan alone is weak evidence. The joins require more: a fan-out whose receivers pay one common account, or a fan-in followed by a fan-out at the same account.
+
+\section{Correctness}
+\begin{theorem}The SCC filter removes no cycle.\end{theorem}
+\begin{proof}Any two accounts on a cycle reach each other along it, so they share a component. Every transfer on the cycle joins two such accounts and is kept.\end{proof}
+
+\begin{theorem}A4 reports every temporal cycle of at most $L$ hops exactly once, and nothing else.\end{theorem}
+\begin{proof}A path grows only by a later transfer, inside the window, to an unvisited account, and is reported only on returning to its start, so each report is a temporal cycle. Conversely, let $e_1,\dots,e_\ell$ be a temporal cycle with $\ell\le L$. The search starts from $e_1$. If it has followed $e_1,\dots,e_i$, then $e_{i+1}$ leaves the current account, is later than $e_i$, lies in the window and leads to an unvisited account or the start, so it is followed too. By induction the cycle is reported. Times strictly increase, so $e_1$ is the unique earliest transfer, and only the search from $e_1$ reports the cycle.\end{proof}
+
+\begin{theorem}A7 flags exactly the transfers that lie on A4's cycles.\end{theorem}
+\begin{proof}Fix a loop and a first transfer $e_0$. By induction, $a_i$ is the earliest time at which any valid trip can complete hop $i$, so hop $i$ can use exactly those transfers later than $a_{i-1}$ that also leave time to finish. Symmetrically, the backward pass keeps as $b$ the latest time at which hop $i+1$ can still be used. A transfer $e$ at hop $i$ with $a_{i-1}<t(e)<b$ joins the earliest trip before it to the latest trip after it, so it lies on a valid trip. Any other transfer at hop $i$ is too early to follow a valid start or too late to be followed by a valid finish. Every temporal cycle of at most $L$ hops runs along one of A3's loops and has one first transfer, so checking every loop, rotation and first transfer covers them all.\end{proof}
+
+\textbf{Testing.} Each algorithm was compared with brute force on 1,000 random graphs of up to 6 accounts, with parallel transfers, self-transfers and tied times, both with and without the filter. A2 and A3 were also compared with NetworkX on 40 graphs of 25 accounts. All agreed. Seven bugs planted one at a time to test the tests were all detected; this was done before A7 was added. A7's flags also equal A4's on both full datasets. The joins were tested only on hand-made cases.
+
+\section{Experimental Setup}
+\textbf{Data.} We use two files of IBM's synthetic data~\cite{altman2023} (Table~\ref{tab:data}). Settings were tuned on HI-Small only and then frozen. LI-Small was scored with those settings and no changes were made afterwards.
+
+\begin{table}[t]
+\caption{Datasets}\label{tab:data}
+\centering\footnotesize
+\begin{tabular}{lrr}
+\toprule
+& HI-Small & LI-Small \\
+\midrule
+Accounts & 515{,}088 & 705{,}907 \\
+Transfers & 5{,}078{,}345 & 6{,}924{,}049 \\
+Laundering transfers & 5{,}177 & 3{,}565 \\
+Laundering rate & 0.102\% & 0.051\% \\
+Laundering in a labelled pattern & 62.0\% & 28.7\% \\
+Most transfers sent by one account & 168{,}672 & 222{,}037 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Limits set by the data.} In HI-Small, 38\% of laundering transfers belong to no labelled pattern, so a shape detector has no particular reason to find them. The 54 labelled cycles have 2 to 12 hops and last up to 96 hours. Five of them do not run forward in time from any starting point, so no temporal search can match them in full.
+
+\textbf{Settings.} We chose $L$, $w$ and $k$ by best F1 over a grid, separately for A4, A5 and the joins. The result was $L=12$, $w=96$ hours and $k=10$ throughout. The grid's upper limits were set after viewing HI-Small's patterns. LI-Small's pattern file was summarised while the tools were being built, before its scored run; no setting was taken from it.
+
+\textbf{Metrics.} We report precision, recall and F1 over transfers. A labelled attempt counts as caught when at least half of its transfers are flagged.
+
+\textbf{Timing.} Times are medians of three runs of pure Python 3.13 on a Windows 11 laptop with 16\,GB of memory, one process at a time, with the graph already loaded. Runs that exceed 10 minutes, 5 million cycles or 30 million stored hops are marked as not finished (DNF) and never scored. Scaling slices are the first $m$ transfers by time. A7 was timed later, on the same machine.
+
+\section{Results}
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{.36\textwidth}\centering\includegraphics[width=\linewidth]{ring}\\[2pt]\footnotesize (a) Stepping through a flagged ring\end{minipage}\hfill
+\begin{minipage}[b]{.56\textwidth}\centering\includegraphics[width=\linewidth]{replay}\\[2pt]\footnotesize (b) Replay of A3 and A4 on one graph\end{minipage}
+\caption{The dashboard. (a) An eight-transfer ring in HI-Small, all of it labelled as laundering, with the first three transfers followed. (b) A3 accepts the loop A--D--E, whose times do not increase, while A4 stops when a transfer falls outside the window.}
+\label{fig:dash}
+\end{figure*}
+
+\subsection{Accuracy (RQ1)}
+Table~\ref{tab:accuracy} gives the main results. On HI-Small, A4 doubled A3's precision and gave up 3.4 points of recall. Fig.~\ref{fig:control} separates the causes. The window alone raised precision from 4.59\% to 8.66\%; adding order raised it to 9.21\%, lost another point of recall and left F1 unchanged. On LI-Small, order took precision from 3.04\% to 3.43\% with almost no recall lost. Most of the gain therefore comes from the window.
+
+\begin{table}[t]
+\caption{Detection quality at the frozen settings}\label{tab:accuracy}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\input{tables/accuracy}\\[3pt]
+\parbox{\columnwidth}{\scriptsize P: precision, R: recall. The A3w search did not finish. Its flags were derived exactly from A3's loops by testing which transfers can complete a loop within the window.}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{control}
+\caption{What each time constraint adds to precision. The window gives most of the improvement; order adds a little.}
+\label{fig:control}
+\end{figure}
+
+The joins were far more precise than any cycle search: 77.86\% on HI-Small and 61.88\% on LI-Small. Fans alone flagged nearly 700{,}000 HI-Small transfers at 0.34\% precision. Fig.~\ref{fig:pr} shows every setting tried.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{precision_recall}
+\caption{Precision and recall of every tuned setting on HI-Small. The detectors give no score, so each point is one parameter setting. A3 and A3w are shown at the frozen settings only.}
+\label{fig:pr}
+\end{figure}
+
+\subsection{Scaling (RQ2)}
+At 5 million transfers, Johnson's algorithm reached the memory limit after about 3 seconds; its 12{,}804 cycles averaged more than 2{,}000 hops each. Unfiltered A4 ran out of time. With the filter, A4 took 15.37\,s, slower than plain A3 at 8.34\,s, because A4 considers each repeated transfer separately. A7 took 1.48\,s for the same flags as A4 (Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}). The smallest slices span only minutes and contain no temporal cycles, so they mainly measure start-up cost.
+
+\begin{table}[t]
+\caption{Median running time in seconds on HI-Small}\label{tab:scaling}
+\centering\footnotesize
+\input{tables/scaling}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{scaling}
+\caption{Running time as the graph grows. Both axes are logarithmic.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{The SCC Filter (RQ3)}
+The filter cut HI-Small from 515{,}088 to 23{,}247 accounts and from 5{,}078{,}345 to 221{,}352 transfers in 1.1\,s. A4 then finished in 11.4\,s on the full file; without the filter it did not finish in 600\,s. Lost cycles could not be counted on the full graph, because the unfiltered search never finished, but Theorem~1 covers this case. Both versions found 57 cycles at 1 million transfers.
+
+\subsection{Pattern Coverage (RQ4)}
+Fig.~\ref{fig:catch} shows that each detector catches mainly its own shape. A4 caught 49 of 54 cycles but 25 of 88 fan-in and fan-out attempts. A5 caught 42 of those 88 and no cycles. The joins caught only scatter-gather and gather-scatter attempts, so they complement the cycle search.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{catch}
+\caption{Labelled attempts caught on HI-Small, by pattern. Darker cells mean a larger share caught.}
+\label{fig:catch}
+\end{figure}
+
+\subsection{Row Order Leaks the Labels}
+An early prototype of ours searched the raw file in separate blocks of 10{,}000 rows and reported 83\% precision. That result was misleading. The file is not sorted by time: in HI-Small, 2{,}418{,}736 rows are earlier than the row before them, and each labelled attempt's transfers sit almost next to each other. Blocks in file order therefore contain whole attempts and little else that could form a loop. Table~\ref{tab:order} repeats the experiment with the same code on both orders. In time order, as a bank would receive the data, only 3 of 327 attempts stay whole, and recall falls from 7.13\% to 0.46\%. Our other results sort by time and search one graph, so row order cannot affect them.
+
+\begin{table}[t]
+\caption{Temporal cycles in separate 10{,}000-transfer blocks}\label{tab:order}
+\centering\footnotesize
+\input{tables/row_order}\\[3pt]
+\parbox{\columnwidth}{\scriptsize Whole attempts: labelled attempts with at least two transfers that fall inside one block. TP, FP: correctly and wrongly flagged transfers. $L=12$, no window.}
+\end{table}
+
+\section{The Dashboard}
+A local web dashboard makes the results inspectable (Fig.~\ref{fig:dash}). It steps through flagged rings transfer by transfer, replays A3 and A4 side by side on a small graph, and runs the detectors live on a teaching example, the IBM file or an uploaded CSV. Uploaded data stays on the user's machine.
+
+\section{Discussion}
+\textbf{The central claim is partly supported.} Time constraints doubled precision, but the window did most of the work. Without the control, we would have wrongly credited the order.
+
+\textbf{Less work depends on the algorithm.} A4 was slower than the structural search, against our expectation. The time constraint saved work only after we separated loop finding from time checking. A7 relies on the filtered graph having few loops (12{,}885 here). With far more loops, A3 would dominate and A4's early time checks could win.
+
+\textbf{Combining weak signals helped most.} Requiring a fan-out to meet a matching fan-in raised precision from 0.3\% to 78\%.
+
+\textbf{Limitations.} The data is synthetic, so the results show what the methods can do, not real-world rates. HI-Small was used for both tuning and scoring, so its scores are optimistic; LI-Small is the fairer test. Even with time order, about nine of ten transfers flagged by the cycle search are not labelled as laundering. The last eight days of HI-Small hold about 1{,}100 transfers, more than half of them laundering; leaving them out lowers precision slightly (A4 to 8.2\%, joins to 72\%) and keeps the order of the methods. Amounts are not used.
+
+\textbf{Ethics.} No real customer data was used. A flag is a reason for a person to look, not an accusation, and at these precision levels it should never trigger automatic action.
+
+\section{Conclusion}
+Requiring money to move forward in time doubled the precision of cycle detection on 5 million transfers, though a time window alone gave most of that gain. The SCC filter made the search feasible, and finding loops before checking times made it ten times faster. Joining fan-outs to fan-ins was the most precise detector. Future work could also check that similar amounts move around a loop.
+
+\section*{Code and Data}
+{\raggedright Code, tests and results: \url{https://github.com/taahabz/daa-project}. The dataset is available from its authors~\cite{altman2023}.\par}
+
+\section*{Acknowledgment}
+Claude, an AI assistant by Anthropic, was used in writing the code and drafting this paper.
+
+\begin{thebibliography}{9}
+\bibitem{kumar2018} R. Kumar and T. Calders, ``2SCENT: An efficient algorithm for enumerating all simple temporal cycles,'' \emph{Proc. VLDB Endow.}, vol. 11, no. 11, pp. 1441--1453, 2018.
+\bibitem{blanusa2023} J. Blanu\v{s}a, K. Atasu, and P. Ienne, ``Fast parallel algorithms for enumeration of simple, temporal, and hop-constrained cycles,'' \emph{ACM Trans. Parallel Comput.}, vol. 10, no. 3, pp. 1--35, 2023.
+\bibitem{tarjan1972} R. Tarjan, ``Depth-first search and linear graph algorithms,'' \emph{SIAM J. Comput.}, vol. 1, no. 2, pp. 146--160, 1972.
+\bibitem{johnson1975} D. B. Johnson, ``Finding all the elementary circuits of a directed graph,'' \emph{SIAM J. Comput.}, vol. 4, no. 1, pp. 77--84, 1975.
+\bibitem{paranjape2017} A. Paranjape, A. R. Benson, and J. Leskovec, ``Motifs in temporal networks,'' in \emph{Proc. 10th ACM Int. Conf. Web Search and Data Mining (WSDM)}, 2017, pp. 601--610.
+\bibitem{altman2023} E. Altman, J. Blanu\v{s}a, L. von Niederh\"ausern, B. Egressy, A. Anghel, and K. Atasu, ``Realistic synthetic financial transactions for anti-money laundering models,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track}, 2023, arXiv:2306.16424.
+\end{thebibliography}
+\end{document}

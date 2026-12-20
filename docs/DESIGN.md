@@ -83,7 +83,7 @@ Same as A4, but the next edge can have any time in `[t0, t0 + w]`. The start edg
 For the same L and w, the flagged transfers are nested: **A4 ⊆ A3w ⊆ A3**. A3 to A3w shows what the window contributes; A3w to A4 shows what time order contributes.
 
 ### A7. Loops first, then time
-A3's loops, each checked for a time-ordered trip inside the window. Same flags as strict A4, without branching on repeated transfers. Adapted from RingTrace; see [COMPARISON.md](COMPARISON.md).
+A3's loops, each checked for a time-ordered trip inside the window. Same flags as strict A4, without branching on repeated transfers. The two-pass time check comes from RingTrace, our earlier prototype.
 
 ### A5. Fan-in / fan-out: O(m log m) sort, O(m) sweep
 Two pointers over each sender's transfers, with a hash map counting distinct receivers inside the window. Flag when the count reaches k. Fan-in is the same, keyed on receiver.

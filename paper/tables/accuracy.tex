@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{HI-Small (tuned)} & \multicolumn{3}{c}{LI-Small (held out)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & P (\%) & R (\%) & F1 & P (\%) & R (\%) & F1 \\
+\midrule
+A3 Structural & 4.59 & 14.85 & 0.070 & 2.21 & 10.52 & 0.037 \\
+A3w Window only & 8.66 & 12.38 & 0.102 & 3.04 & 7.29 & 0.043 \\
+A4/A7 Temporal & 9.21 & 11.42 & 0.102 & 3.43 & 7.27 & 0.047 \\
+A5 Fans & 0.34 & 45.76 & 0.007 & 0.16 & 42.30 & 0.003 \\
+A5 Joins & \textbf{77.86} & 13.66 & \textbf{0.232} & \textbf{61.88} & 6.28 & \textbf{0.114} \\
+A4 + A5 joins & 17.68 & 25.01 & 0.207 & 6.10 & 13.55 & 0.084 \\
+\bottomrule
+\end{tabular}

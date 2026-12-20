@@ -1,6 +1,6 @@
 # LaunderLens
 
-Graph algorithms for detecting money-laundering rings. Design and Analysis of Algorithms course project.
+Graph algorithms for detecting money-laundering rings. Design and Analysis of Algorithms (CS-251) course project by Muhammad Tuaha, Muhammad Taaha Bin Zaheer and Muhammad Hamza Faisal.
 
 Bank transfers become a time-stamped directed graph. We search it for laundering shapes (loops, fan-in, fan-out, scatter-gather) and test one claim:
 
@@ -15,14 +15,13 @@ On IBM's HI-Small file (5,078,345 transfers, 0.1% laundering):
 - **The SCC filter removes 95% of accounts** in about a second. Without it, the temporal search did not finish in 10 minutes; with it, 11 to 15 seconds.
 - **Loops-first search takes 1.5 seconds** and flags the same transfers.
 
-The data is synthetic, and the settings were tuned on HI-Small. See the [report](docs/REPORT.md) for the full results and limits.
+The data is synthetic, and the settings were tuned on HI-Small. See the [paper](paper/LaunderLens.pdf) for the full results and limits.
 
 ## Documents
 
 | File | Read it for |
 |---|---|
-| [docs/REPORT.md](docs/REPORT.md) | The report draft |
-| [docs/COMPARISON.md](docs/COMPARISON.md) | How this compares with our teammate's version, and what we took from it |
+| [paper/LaunderLens.pdf](paper/LaunderLens.pdf) | The paper: method, proofs, results and limits |
 | [docs/PLAN.md](docs/PLAN.md) | What we build, in what order, and what to cut if time runs short |
 | [docs/DESIGN.md](docs/DESIGN.md) | Code layout, data structures, exact algorithm definitions |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Dataset checks, experiments, metrics, results tables |
@@ -72,7 +71,19 @@ To try everything without the dataset, run `python experiments/make_mock.py` and
 
 ## Dashboard
 
-Open `dashboard/index.html` in a browser. It works offline.
+```powershell
+python app.py
+```
+
+Then open http://127.0.0.1:8765. The live analysis runs the detectors on a teaching example, on HI-Small, or on a CSV you upload; nothing leaves your computer. Without the server, open `dashboard/index.html` directly: everything except live analysis works offline.
+
+## Paper
+
+`experiments/paper_figures.py` rebuilds the charts and tables from `results/`. Compile `paper/main.tex` with any LaTeX distribution, for example:
+
+```powershell
+tectonic paper/main.tex
+```
 
 ## Dataset
 

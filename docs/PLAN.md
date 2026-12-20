@@ -1,6 +1,6 @@
 # Execution plan
 
-**Deadline:** _not recorded yet, fill in_ · **Team and roles:** _fill in_
+**Team:** Muhammad Tuaha, Muhammad Taaha Bin Zaheer, Muhammad Hamza Faisal · **Deadline:** _fill in_
 
 ## Strategy
 
@@ -16,7 +16,7 @@ Two things can hold us up, so start them first:
 ### Phase 0: Setup
 - [x] Download the four dataset files into `data/raw/` (names in the README)
 - [x] `git init`, with a `.gitignore` covering `data/`
-- [ ] Fill in the deadline and roles above
+- [ ] Fill in the deadline above
 - [ ] Check the course's required report format and whether a presentation is expected
 
 ### Phase 1: Algorithms and correctness (no dataset needed) - DONE
@@ -48,6 +48,7 @@ Two things can hold us up, so start them first:
 ### Phase 4: Charts and report
 - [x] Log-log runtime chart, precision-recall chart, per-pattern catch-rate chart
 - [x] Report: problem, algorithms, complexity, correctness, results, discussion, limits
+- [x] Paper in IEEE format: `paper/LaunderLens.pdf`
 - [x] Verdict on H1-H4, including any that turn out false
 - [ ] Apply [PROPOSAL_FIXES.md](PROPOSAL_FIXES.md) to the proposal text
 
@@ -57,6 +58,7 @@ Two things can hold us up, so start them first:
 - [x] Ring viewer: accounts, transfers, amounts, times
 - [x] Step-by-step replay of A4 on a small example, beside A3 on the same graph
 - [x] Benchmark charts
+- [x] Live analysis on chosen or uploaded data
 - [x] Switch from mock to real results
 
 **Done when** it runs offline on the presentation laptop.

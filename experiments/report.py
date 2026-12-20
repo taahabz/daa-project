@@ -25,7 +25,7 @@ from experiments import trace  # noqa: E402
 
 COLOR = {"A4": "#257de0", "A4 + SCC": "#257de0", "A3": "#f47230", "A3w": "#f47230",
          "A5": "#00b894", "A2": "#666666",
-         "A7 + SCC": "#00b894"}
+         "A7 + SCC": "#0e3d7e"}
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 NAMES = {"A2": "A2 Johnson", "A3": "A3 Structural", "A3w": "A3w Window only",
          "A4": "A4 Temporal", "A4 (full L)": "A4 Temporal, full L", "A5": "A5 Fan-in/out",

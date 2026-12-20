@@ -4,8 +4,8 @@ A3 lists account loops on the simple projection, then each loop is checked for
 a time-ordered trip within the window. Repeated transfers between two accounts
 are handled by binary search, not by trying every combination.
 
-The earliest-arrival / latest-departure check comes from the RingTrace project
-(github.com/taahabz/daa-project). We added the time window, which requires
+The earliest-arrival / latest-departure check comes from RingTrace, our earlier
+prototype (in this repository's history). The time window is new; it requires
 checking each possible first transfer separately.
 """
 from bisect import bisect_left, bisect_right

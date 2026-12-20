@@ -1,0 +1,88 @@
+{
+ "dataset": "HI-Small",
+ "is_mock": false,
+ "python": "3.13.3",
+ "machine": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "config": {
+  "budget_seconds": 600,
+  "repeats": 3,
+  "slices": [
+   10000,
+   50000,
+   100000,
+   500000,
+   1000000,
+   5000000
+  ],
+  "grid_L": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "grid_w_hours": [
+   1,
+   6,
+   24,
+   48,
+   72,
+   96,
+   168
+  ],
+  "grid_k": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ],
+  "scatter_share": 0.5,
+  "strict_time": true
+ },
+ "block": 10000,
+ "L": 12,
+ "attempts": 327,
+ "rows_out_of_time_order": 2418736,
+ "file": {
+  "attempts_in_one_block": 327,
+  "A3": {
+   "flagged": 488,
+   "true_positives": 404,
+   "precision": 0.8278688524590164,
+   "recall": 0.07803747344021635,
+   "f1": 0.14263018534863198,
+   "pattern_recall": 0.12589591773138048
+  },
+  "A4": {
+   "flagged": 443,
+   "true_positives": 369,
+   "precision": 0.8329571106094809,
+   "recall": 0.0712768012362372,
+   "f1": 0.13131672597864766,
+   "pattern_recall": 0.11498909317544406
+  }
+ },
+ "time": {
+  "attempts_in_one_block": 3,
+  "A3": {
+   "flagged": 38,
+   "true_positives": 24,
+   "precision": 0.631578947368421,
+   "recall": 0.0046358895112999805,
+   "f1": 0.009204218600191754,
+   "pattern_recall": 0.00747896540978498
+  },
+  "A4": {
+   "flagged": 38,
+   "true_positives": 24,
+   "precision": 0.631578947368421,
+   "recall": 0.0046358895112999805,
+   "f1": 0.009204218600191754,
+   "pattern_recall": 0.00747896540978498
+  }
+ }
+}
