@@ -15,7 +15,7 @@ Two things can hold us up, so start them first:
 
 ### Phase 0: Setup
 - [ ] Download the four dataset files into `data/raw/` (names in the README)
-- [ ] `git init`, with a `.gitignore` covering `data/`
+- [x] `git init`, with a `.gitignore` covering `data/`
 - [ ] Fill in the deadline and roles above
 - [ ] Check the course's required report format and whether a presentation is expected
 
@@ -30,14 +30,14 @@ Two things can hold us up, so start them first:
 **Done when** every algorithm matches brute force on at least 500 random graphs, including ones with parallel edges, self-loops and tied timestamps.
 
 ### Phase 2: Data
-- [ ] Loader: CSV to integer arrays, cached to disk
-- [ ] Patterns-file parser: each attempt, its type and its transactions
-- [ ] The dataset checks in [EXPERIMENTS.md](EXPERIMENTS.md#1-check-the-data-first)
+- [x] Loader: CSV to integer arrays, cached to disk
+- [x] Patterns-file parser: each attempt, its type and its transactions
+- [ ] LI-Small (HI-Small is done): the dataset checks in [EXPERIMENTS.md](EXPERIMENTS.md#1-check-the-data-first)
 
 **Done when** row counts match the source files, every pattern transaction is matched to a row, and the checks are written up.
 
 ### Phase 3: Experiments
-- [ ] Scoring code and benchmark runner (writes one result file per run, can resume)
+- [x] Scoring code and benchmark runner (one result file per stage; scaling can resume)
 - [ ] Experiment 1: accuracy on HI-Small, then freeze L, w and k
 - [ ] Experiment 2: scaling
 - [ ] Experiment 3: SCC on/off and parameter sweeps
@@ -54,9 +54,10 @@ Two things can hold us up, so start them first:
 **Done when** the report could be submitted as it stands.
 
 ### Phase 5: Dashboard
-- [ ] Ring viewer: accounts, transfers, amounts, times
-- [ ] Step-by-step replay of A4 on a small example, beside A3 on the same graph
-- [ ] Benchmark charts
+- [x] Ring viewer: accounts, transfers, amounts, times
+- [x] Step-by-step replay of A4 on a small example, beside A3 on the same graph
+- [x] Benchmark charts
+- [ ] Switch from mock to real results
 
 **Done when** it runs offline on the presentation laptop.
 

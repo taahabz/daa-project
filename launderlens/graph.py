@@ -49,7 +49,8 @@ class TemporalGraph:
         return TemporalGraph(self.n, self._dst, self._src, self._time, self._eid)
 
     def without_self_loops(self):
-        return self.keep(self._src != self._dst)
+        ok = self._src != self._dst
+        return self if ok.all() else self.keep(ok)
 
     def simple(self):
         """Simple projection (ptr, adj): one edge per ordered account pair,

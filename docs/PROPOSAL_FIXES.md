@@ -47,6 +47,17 @@ That is about 9.9 million permutations per graph, over hundreds of graphs.
 **12. Currency conversion is not needed for detection.** None of the detectors uses amounts.
 *Fix:* show original amounts and currencies, and drop the conversion step.
 
+## Found in the real data
+
+**13. The example settings are too small.** The proposal suggests a 72-hour window and L from 2 to 6. Of HI-Small's 54 labelled cycles, only 23 fit those limits and run forward in time. With 96 hours and 12 hops, 49 fit.
+*Fix:* search up to 12 hops and 7 days.
+
+**14. Not every labelled cycle runs forward in time.** Five of the 54 do not, from any starting point.
+*Fix:* say that the temporal rule gives these up by design.
+
+**15. Much of the laundering is in no listed pattern.** The patterns file covers 3,209 of HI-Small's 5,177 laundering transfers (62%).
+*Fix:* report recall over listed transfers as well.
+
 ## Check before submitting
 
 - The sources behind the dataset sizes and the 0.1% laundering rate. We can replace both with our own counts.

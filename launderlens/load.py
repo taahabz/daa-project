@@ -14,7 +14,7 @@ from .graph import TemporalGraph
 COLUMNS = ["time", "from_bank", "from_acct", "to_bank", "to_acct", "received",
            "received_cur", "paid", "paid_cur", "format", "label"]
 TIME_FORMAT = "%Y/%m/%d %H:%M"
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 
 
 @dataclass
@@ -25,7 +25,8 @@ class Dataset:
     time: np.ndarray          # minutes since the first transfer
     label: np.ndarray         # True = laundering
     amount: np.ndarray        # amount paid, in its own currency
-    currency: np.ndarray
+    currency: np.ndarray      # index into currencies
+    currencies: np.ndarray
     accounts: np.ndarray      # "bank:account" for each account number
     start: str                # timestamp of minute 0
     attempts: list            # [(pattern type, eids)]
@@ -111,7 +112,7 @@ def load(folder, name):
         if str(z["stamp"]) == stamp:
             parts = np.split(z["attempt_eids"], np.cumsum(z["attempt_sizes"])[:-1])
             return Dataset(name, z["src"], z["dst"], z["time"], z["label"], z["amount"],
-                           z["currency"], z["accounts"], str(z["start"]),
+                           z["currency"], z["currencies"], z["accounts"], str(z["start"]),
                            [(str(k), p.tolist()) for k, p in zip(z["attempt_kinds"], parts)],
                            int(z["unmatched"]))
 
@@ -128,10 +129,11 @@ def load(folder, name):
     d = Dataset(name, ids[:len(df)], ids[len(df):],
                 ((when - start).dt.total_seconds() // 60).to_numpy(np.int64),
                 df.label.to_numpy() == 1, df.paid.to_numpy(),
-                np.asarray(df.paid_cur, dtype=str), names,
+                df.paid_cur.cat.codes.to_numpy(),
+                np.asarray(df.paid_cur.cat.categories, dtype=str), names,
                 start.strftime(TIME_FORMAT), attempts, unmatched)
     np.savez(cache, stamp=stamp, src=d.src, dst=d.dst, time=d.time, label=d.label,
-             amount=d.amount, currency=d.currency, accounts=d.accounts, start=d.start,
+             amount=d.amount, currency=d.currency, currencies=d.currencies, accounts=d.accounts, start=d.start,
              attempt_kinds=np.array([k for k, _ in attempts], dtype=str),
              attempt_sizes=np.array([len(e) for _, e in attempts], dtype=np.int64),
              attempt_eids=np.array([x for _, e in attempts for x in e], dtype=np.int64),

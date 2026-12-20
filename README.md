@@ -8,12 +8,13 @@ Bank transfers become a time-stamped directed graph. We search it for laundering
 
 ## Status
 
-Phase 1 done: all algorithms are built in `launderlens/` and match brute force on 1,000 random graphs. No dataset results yet. Progress is tracked in [docs/PLAN.md](docs/PLAN.md).
+The algorithms, experiment pipeline and dashboard are built. The cycle searches, SCC filter and fan detector match brute force on 1,000 random graphs. Experiments on the real data are in progress; until they finish, the dashboard shows clearly marked mock data. Progress is tracked in [docs/PLAN.md](docs/PLAN.md).
 
 ## Documents
 
 | File | Read it for |
 |---|---|
+| [docs/REPORT.md](docs/REPORT.md) | The report draft |
 | [docs/PLAN.md](docs/PLAN.md) | What we build, in what order, and what to cut if time runs short |
 | [docs/DESIGN.md](docs/DESIGN.md) | Code layout, data structures, exact algorithm definitions |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Dataset checks, experiments, metrics, results tables |
@@ -43,6 +44,26 @@ python -m pip install -r requirements.txt
 ```powershell
 python -m pytest
 ```
+
+## Run the experiments
+
+The stages and their order are listed at the top of `experiments/run.py`. For example:
+
+```powershell
+python experiments/run.py check HI-Small
+```
+
+Then build the tables, charts and dashboard data:
+
+```powershell
+python experiments/report.py HI-Small
+```
+
+To try everything without the dataset, run `python experiments/make_mock.py` and use `MOCK` as the dataset name. Mock numbers are not results.
+
+## Dashboard
+
+Open `dashboard/index.html` in a browser. It works offline.
 
 ## Dataset
 

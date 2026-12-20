@@ -229,7 +229,7 @@ def rings(name, R, limit=12):
         group.append({"laundering": hits == len(c), "transfers": [
             {"from": str(d.accounts[d.src[e]]), "to": str(d.accounts[d.dst[e]]),
              "minute": int(d.time[e]), "amount": float(d.amount[e]),
-             "currency": str(d.currency[e])} for e in c]})
+             "currency": str(d.currencies[d.currency[e]])} for e in c]})
     return {"start": d.start, "complete": res.finished, "items": good + bad}
 
 

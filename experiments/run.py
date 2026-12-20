@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 
 from launderlens import graph as graph_module  # noqa: E402
 from launderlens.bounded import bounded_cycles, transfers_on  # noqa: E402
-from launderlens.fan import fan_in, fan_out, gather_scatter, scatter_gather  # noqa: E402
+from launderlens.fan import fan_out, gather_scatter, scatter_gather  # noqa: E402
 from launderlens.johnson import johnson  # noqa: E402
 from launderlens.load import load  # noqa: E402
 from launderlens.scc import scc_filter, tarjan  # noqa: E402
@@ -111,9 +111,16 @@ def scored(d, flagged):
             "attempts": attempts_caught(flagged, d.attempts)}
 
 
-def fan_detect(g, w, k):
+def fan_graphs(g):
+    """Built once and reused, because sorting 5M transfers twice is slow."""
+    out = g.without_self_loops()
+    return out, out.reversed()
+
+
+def fan_detect(graphs, w, k):
     """A5. Returns (everything flagged, flagged by the two joins only)."""
-    outs, ins = fan_out(g, w, k), fan_in(g, w, k)
+    g, flipped = graphs
+    outs, ins = fan_out(g, w, k), fan_out(flipped, w, k)  # fan-in = fan-out, flipped
     joins = flagged_by([x[3] for x in scatter_gather(g, outs, w, CONFIG["scatter_share"])]
                        + [x[1] for x in gather_scatter(ins, outs, w)])
     return flagged_by(a.eids for a in outs + ins) | joins, joins
@@ -164,8 +171,18 @@ def tune(name):
     d = open_dataset(name)
     g = d.graph()
     f = scc_filter(g)
-    a4, runs, cap = [], [], max(CONFIG["grid_L"])
+    # Progress is kept after every step, so an interrupted run can resume.
+    partial = out_dir(name) / "tune_partial.json"
+    old = json.loads(partial.read_text()) if partial.exists() else {}
+    if old.get("config") != CONFIG:
+        old = {}
+    a4, runs, a5 = old.get("a4", []), old.get("runs", []), old.get("a5", [])
+    keep = lambda: partial.write_text(json.dumps(
+        {"config": CONFIG, "a4": a4, "runs": runs, "a5": a5}))
+    cap = runs[-1]["L"] if runs else max(CONFIG["grid_L"])
     for w in CONFIG["grid_w_hours"]:
+        if any(x["w_hours"] == w for x in a4):
+            continue
         # One run at the largest L gives every smaller L. If it does not finish,
         # step L down; a wider window can never finish where a narrower did not.
         while True:
@@ -182,13 +199,22 @@ def tune(name):
             a4.append({"L": L, "w_hours": w, "cycles": len(cycles),
                        **scored(d, flagged_by(cycles))})
         del res
-    a5 = []
+        keep()
+    graphs = fan_graphs(g)
+    del g, f
     for w in CONFIG["grid_w_hours"]:
         for k in CONFIG["grid_k"]:
-            every, joins = fan_detect(g, w * 60, k)
+            if any(x["w_hours"] == w and x["k"] == k for x in a5):
+                continue
+            t = perf_counter()
+            every, joins = fan_detect(graphs, w * 60, k)
             a5.append({"k": k, "w_hours": w, **scored(d, every), "joins": scored(d, joins)})
-            print("A5", w, k, a5[-1]["precision"], a5[-1]["recall"], flush=True)
+            keep()
+            print("A5", w, k, f"{perf_counter() - t:.0f}s", *(
+                f"P={x['precision'] or 0:.4f} R={x['recall']:.4f} F1={x['f1']:.4f}"
+                for x in (a5[-1], a5[-1]["joins"])), flush=True)
     save(name, "tune", {"a4": a4, "a4_runs": runs, "a5": a5})
+    partial.unlink()
     if not a4:
         sys.exit("A4 finished at no setting; nothing to freeze.")
     b4, b5 = max(a4, key=lambda r: r["f1"]), max(a5, key=lambda r: r["f1"])
@@ -233,11 +259,12 @@ def accuracy(name):
             rows[method].update(scored(d, flagged[method]))
         print(method, s, flush=True)
         del res
-    fans = {}
+    fans, graphs = {}, fan_graphs(g)
+    del g, f
     for label, k, hours, part in (("A5", p["k"], p["fan_w_hours"], 0),
                                   ("A5 joins only", p["join_k"], p["join_w_hours"], 1)):
         t = perf_counter()
-        fans[label] = fan_detect(g, hours * 60, k)[part]
+        fans[label] = fan_detect(graphs, hours * 60, k)[part]
         rows[label] = {"k": k, "w_hours": hours, "seconds": perf_counter() - t,
                        "finished": True, "cycles": None, **scored(d, fans[label])}
     best = "A4 (full L)" if "A4 (full L)" in flagged else "A4"

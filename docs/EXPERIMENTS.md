@@ -15,6 +15,8 @@ Answer these before choosing parameters. Any of them could change the plan.
 | Self-transfers and the busiest accounts | Affects the graph size and the risk of blow-up |
 | Size of the largest SCC | Shows how much A1 can save |
 
+**Answers for HI-Small** (`results/HI-Small/check.json`): counts match the proposal and every patterns-file row was matched. Labelled cycles have 2-12 hops, last up to 96 hours and have no tied times, so strict order stays. The SCC filter leaves about 5% of accounts. Days 11-18 hold only about 1,100 transfers, over half of them laundering.
+
 ## 2. Metrics
 
 - **Precision:** flagged laundering transactions / all flagged transactions.
@@ -39,9 +41,9 @@ A2, A3, A4 and A4 + SCC on the first 10k, 50k, 100k, 500k, 1M and 5M transaction
 
 ### Experiment 3: ablations (RQ3)
 - SCC filter on and off: accounts and edges removed, time saved *including the filter's own time*, cycles lost (should be 0).
-- L from 2 to 6, and higher if the data check shows longer cycles. w of 1 h, 6 h, 24 h, 72 h and 7 days.
+- L from 2 to 12 and w from 1 hour to 7 days; the exact grid is in `experiments/config.json`.
 
-**Shortcut:** for accuracy, run A4 once at the largest L and w and save each cycle's length and duration. Every smaller setting is then a filter on that output. Only the runtime sweep needs separate runs.
+**Shortcut:** for accuracy, run A4 once per window at the largest L that finishes. Every smaller L is then a filter on that output. Only the runtime sweep needs separate runs.
 
 ## 4. Measurement rules
 
@@ -63,7 +65,9 @@ Upper limit for Experiment 2: 6 sizes × 4 methods × 3 runs × 10 min = 12 hour
 | H3 | The SCC filter is safe and useful | 0 cycles lost; most accounts removed | |
 | H4 | Cycle methods miss fan shapes | Low A4 catch rate on fan-in / fan-out, higher for A5 | |
 
-## 6. Results (blank until measured)
+## 6. Results
+
+The filled tables are generated into `results/<dataset>/tables.md` by `experiments/report.py`. The blank ones below show the planned layout only.
 
 **R1. Detection on HI-Small** (L = __, w = __, k = __)
 

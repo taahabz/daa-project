@@ -3,3 +3,5 @@ results/MOCK/
 __pycache__/
 .pytest_cache/
 .pytest_tmp/
+results/*/tune_partial.json
+results/logs/
