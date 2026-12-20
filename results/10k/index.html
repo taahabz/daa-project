@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width">
+<title>RingTrace · Transaction review</title><style>body{font:16px/1.6 system-ui;color:#173431;background:#f2f6f4;margin:4vw auto;padding:0 3vw;max-width:1100px}h1{font:48px Georgia;margin-bottom:0}table{border-collapse:collapse;background:white;width:100%}td,th{padding:9px;text-align:left;border-bottom:1px solid #ddd}section{overflow:auto}pre{white-space:pre-wrap}</style>
+<h1>RingTrace</h1><p>Transaction-level results for synthetic transfers. Flags indicate patterns for review.</p><h2>Detector comparison</h2><section><table><tr><th>Detector<th>True positives<th>False positives<th>False negatives<th>Precision<th>Recall<tr><td>Static cycles</td><td>0</td><td>0</td><td>1</td><td>None</td><td>0.0</td></tr><tr><td>Temporal cycles</td><td>0</td><td>0</td><td>1</td><td>None</td><td>0.0</td></tr><tr><td>Fan-in</td><td>0</td><td>0</td><td>1</td><td>None</td><td>0.0</td></tr><tr><td>Fan-out</td><td>0</td><td>15</td><td>1</td><td>0.0</td><td>0.0</td></tr><tr><td>Temporal or fan</td><td>0</td><td>15</td><td>1</td><td>0.0</td><td>0.0</td></tr></table></section><h2>Run details</h2><pre>{
+  &quot;input&quot;: &quot;HI-Small_Trans.csv.zip&quot;,
+  &quot;block_size&quot;: 10000,
+  &quot;fan_minutes&quot;: 60,
+  &quot;fan_distinct_peers&quot;: 5,
+  &quot;fan_max_amount&quot;: &quot;1000&quot;,
+  &quot;blocks&quot;: 1,
+  &quot;rows&quot;: 10000,
+  &quot;positive&quot;: 1,
+  &quot;cyclic_sccs&quot;: 0,
+  &quot;cycles&quot;: 0,
+  &quot;ordered_cycles&quot;: 0,
+  &quot;build_seconds&quot;: 0.008971917006419972,
+  &quot;tarjan_seconds&quot;: 0.0022259999823290855,
+  &quot;static_cycle_seconds&quot;: 4.580069798976183e-07,
+  &quot;temporal_filter_seconds&quot;: 0.0,
+  &quot;fan_seconds&quot;: 6.52919989079237e-05,
+  &quot;elapsed_seconds&quot;: 0.036
+}</pre><h2>Time-ordered rings</h2><section>No time-ordered rings in this run.</section><h2>Example flagged transfers</h2><section><table><tr><th>CSV record<th>Sender<th>Receiver<th>Dataset label<th>Detectors<tr><td>674</td><td>070/100428660</td><td>01362/8001E0F10</td><td>0</td><td>Fan-out</td></tr><tr><td>675</td><td>070/100428660</td><td>01362/8001E0F10</td><td>0</td><td>Fan-out</td></tr><tr><td>912</td><td>070/100428660</td><td>001/8002640E0</td><td>0</td><td>Fan-out</td></tr><tr><td>1089</td><td>070/100428660</td><td>01292/8002D6970</td><td>0</td><td>Fan-out</td></tr><tr><td>1090</td><td>070/100428660</td><td>01292/8002D6970</td><td>0</td><td>Fan-out</td></tr><tr><td>1574</td><td>070/100428660</td><td>01665/8003C71D0</td><td>0</td><td>Fan-out</td></tr><tr><td>1929</td><td>070/100428660</td><td>01674/80042F4A0</td><td>0</td><td>Fan-out</td></tr><tr><td>1930</td><td>070/100428660</td><td>01674/80042F4A0</td><td>0</td><td>Fan-out</td></tr><tr><td>5395</td><td>070/100428660</td><td>021174/8008BD390</td><td>0</td><td>Fan-out</td></tr><tr><td>6356</td><td>070/100428660</td><td>001244/800B2B630</td><td>0</td><td>Fan-out</td></tr><tr><td>6687</td><td>070/100428660</td><td>021940/800BCF720</td><td>0</td><td>Fan-out</td></tr><tr><td>7292</td><td>070/100428660</td><td>021575/800CADAF0</td><td>0</td><td>Fan-out</td></tr><tr><td>7293</td><td>070/100428660</td><td>021575/800CADAF0</td><td>0</td><td>Fan-out</td></tr><tr><td>9559</td><td>070/100428660</td><td>001047/80108D3C0</td><td>0</td><td>Fan-out</td></tr><tr><td>9560</td><td>070/100428660</td><td>001047/80108D3C0</td><td>0</td><td>Fan-out</td></tr></table></section>
