@@ -11,7 +11,7 @@ Bank transfers become a time-stamped directed graph. We search it for laundering
 On IBM's HI-Small file (5,078,345 transfers, 0.1% laundering):
 
 - **Temporal cycles double precision** over plain cycles (9.2% against 4.6%) and catch 49 of 54 labelled loops. Most of that gain comes from the 96-hour window; time order adds a little.
-- **Joining fan-outs to fan-ins is the most precise detector**, at 78%. On the untouched LI-Small file it reached 62%.
+- **Joining fan-outs to fan-ins is the most precise detector**, at 78%. On the separate LI-Small file, with the same settings, it reached 62%.
 - **The SCC filter removes 95% of accounts** in about a second. Without it, the temporal search did not finish in 10 minutes; with it, 11 to 15 seconds.
 - **Loops-first search takes 1.5 seconds** and flags the same transfers.
 
