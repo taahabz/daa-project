@@ -1,0 +1,10 @@
+{
+ "tuned_on": "HI-Small",
+ "rule": "best F1 for each detector",
+ "L": 12,
+ "w_hours": 96,
+ "k": 10,
+ "fan_w_hours": 96,
+ "join_k": 10,
+ "join_w_hours": 96
+}

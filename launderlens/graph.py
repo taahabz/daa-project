@@ -11,12 +11,14 @@ import numpy as np
 
 
 MAX_CYCLES = 5_000_000  # protects a 16 GB laptop; hitting it counts as DNF
+MAX_STORED_HOPS = 30_000_000  # same, for Johnson, whose cycles can be very long
 
 
 @dataclass
 class SearchResult:
     cycles: list = field(default_factory=list)
     edges_explored: int = 0
+    stopped_by: str | None = None  # set only for the stored-hops limit
     finished: bool = True  # False = stopped by the time or cycle limit (DNF)
 
 

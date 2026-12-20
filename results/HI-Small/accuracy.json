@@ -1,0 +1,439 @@
+{
+ "dataset": "HI-Small",
+ "is_mock": false,
+ "python": "3.13.3",
+ "machine": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "config": {
+  "budget_seconds": 600,
+  "repeats": 3,
+  "slices": [
+   10000,
+   50000,
+   100000,
+   500000,
+   1000000,
+   5000000
+  ],
+  "grid_L": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "grid_w_hours": [
+   1,
+   6,
+   24,
+   48,
+   72,
+   96,
+   168
+  ],
+  "grid_k": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ],
+  "scatter_share": 0.5,
+  "strict_time": true
+ },
+ "settings": {
+  "tuned_on": "HI-Small",
+  "rule": "best F1 for each detector",
+  "L": 12,
+  "w_hours": 96,
+  "k": 10,
+  "fan_w_hours": 96,
+  "join_k": 10,
+  "join_w_hours": 96
+ },
+ "scc_seconds": 0.9581128000281751,
+ "a3_runs": [
+  {
+   "L": 2,
+   "seconds": 0.14456139999674633,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 55501,
+   "cycles": 3693
+  },
+  {
+   "L": 3,
+   "seconds": 0.15096610004547983,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 77881,
+   "cycles": 4256
+  },
+  {
+   "L": 4,
+   "seconds": 0.1862513999803923,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 103428,
+   "cycles": 4476
+  },
+  {
+   "L": 5,
+   "seconds": 0.1808146999683231,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 135567,
+   "cycles": 4751
+  },
+  {
+   "L": 6,
+   "seconds": 0.19526539999060333,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 178082,
+   "cycles": 5155
+  },
+  {
+   "L": 7,
+   "seconds": 0.21659279998857528,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 236789,
+   "cycles": 5780
+  },
+  {
+   "L": 8,
+   "seconds": 0.24459129996830598,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 320132,
+   "cycles": 6621
+  },
+  {
+   "L": 9,
+   "seconds": 0.318543299974408,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 440087,
+   "cycles": 7678
+  },
+  {
+   "L": 10,
+   "seconds": 0.38269970001420006,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 615692,
+   "cycles": 9005
+  },
+  {
+   "L": 11,
+   "seconds": 0.4434726999606937,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 878897,
+   "cycles": 10675
+  },
+  {
+   "L": 12,
+   "seconds": 0.5625154000008479,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 1288732,
+   "cycles": 12885
+  }
+ ],
+ "methods": {
+  "A3": {
+   "L": 12,
+   "seconds": 0.5625154000008479,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 1288732,
+   "cycles": 12885,
+   "flagged": 16754,
+   "true_positives": 769,
+   "precision": 0.04589948668974573,
+   "recall": 0.14854162642457022,
+   "f1": 0.07012904108339793,
+   "pattern_recall": 0.18105328762854472,
+   "attempts": {
+    "BIPARTITE": [
+     22,
+     49
+    ],
+    "CYCLE": [
+     54,
+     54
+    ],
+    "FAN-IN": [
+     12,
+     40
+    ],
+    "FAN-OUT": [
+     15,
+     48
+    ],
+    "GATHER-SCATTER": [
+     18,
+     51
+    ],
+    "RANDOM": [
+     16,
+     41
+    ],
+    "SCATTER-GATHER": [
+     14,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  },
+  "A3w": {
+   "L": 12,
+   "w_hours": 96,
+   "seconds": 600.0011693999986,
+   "finished": false,
+   "stopped_by": "time",
+   "edges_explored": 1557827584,
+   "cycles": 6
+  },
+  "A4": {
+   "L": 12,
+   "w_hours": 96,
+   "seconds": 10.786230400030036,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 19350437,
+   "cycles": 5771,
+   "flagged": 6420,
+   "true_positives": 591,
+   "precision": 0.09205607476635513,
+   "recall": 0.11415877921576202,
+   "f1": 0.10192291109769767,
+   "pattern_recall": 0.14833281396073544,
+   "attempts": {
+    "BIPARTITE": [
+     18,
+     49
+    ],
+    "CYCLE": [
+     49,
+     54
+    ],
+    "FAN-IN": [
+     11,
+     40
+    ],
+    "FAN-OUT": [
+     14,
+     48
+    ],
+    "GATHER-SCATTER": [
+     17,
+     51
+    ],
+    "RANDOM": [
+     16,
+     41
+    ],
+    "SCATTER-GATHER": [
+     14,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  },
+  "A5": {
+   "k": 10,
+   "w_hours": 96,
+   "seconds": 4.866680899984203,
+   "finished": true,
+   "cycles": null,
+   "flagged": 696968,
+   "true_positives": 2369,
+   "precision": 0.0033990082758462367,
+   "recall": 0.45760092717790224,
+   "f1": 0.006747893953528118,
+   "pattern_recall": 0.4817700218136491,
+   "attempts": {
+    "BIPARTITE": [
+     1,
+     49
+    ],
+    "CYCLE": [
+     0,
+     54
+    ],
+    "FAN-IN": [
+     21,
+     40
+    ],
+    "FAN-OUT": [
+     21,
+     48
+    ],
+    "GATHER-SCATTER": [
+     29,
+     51
+    ],
+    "RANDOM": [
+     1,
+     41
+    ],
+    "SCATTER-GATHER": [
+     19,
+     44
+    ],
+    "STACK": [
+     0,
+     43
+    ]
+   }
+  },
+  "A5 joins only": {
+   "k": 10,
+   "w_hours": 96,
+   "seconds": 4.88035160000436,
+   "finished": true,
+   "cycles": null,
+   "flagged": 908,
+   "true_positives": 707,
+   "precision": 0.7786343612334802,
+   "recall": 0.1365655785203786,
+   "f1": 0.23237469186524237,
+   "pattern_recall": 0.22031785602991585,
+   "attempts": {
+    "BIPARTITE": [
+     0,
+     49
+    ],
+    "CYCLE": [
+     0,
+     54
+    ],
+    "FAN-IN": [
+     0,
+     40
+    ],
+    "FAN-OUT": [
+     0,
+     48
+    ],
+    "GATHER-SCATTER": [
+     14,
+     51
+    ],
+    "RANDOM": [
+     0,
+     41
+    ],
+    "SCATTER-GATHER": [
+     15,
+     44
+    ],
+    "STACK": [
+     0,
+     43
+    ]
+   }
+  },
+  "A4 + A5": {
+   "seconds": 15.652911300014239,
+   "finished": true,
+   "cycles": 5771,
+   "flagged": 702539,
+   "true_positives": 2927,
+   "precision": 0.004166316745404882,
+   "recall": 0.5653853583156269,
+   "f1": 0.008271679600291642,
+   "pattern_recall": 0.6213773761296354,
+   "attempts": {
+    "BIPARTITE": [
+     19,
+     49
+    ],
+    "CYCLE": [
+     49,
+     54
+    ],
+    "FAN-IN": [
+     31,
+     40
+    ],
+    "FAN-OUT": [
+     35,
+     48
+    ],
+    "GATHER-SCATTER": [
+     45,
+     51
+    ],
+    "RANDOM": [
+     17,
+     41
+    ],
+    "SCATTER-GATHER": [
+     33,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  },
+  "A4 + A5 joins only": {
+   "seconds": 15.666582000034396,
+   "finished": true,
+   "cycles": 5771,
+   "flagged": 7324,
+   "true_positives": 1295,
+   "precision": 0.1768159475696341,
+   "recall": 0.25014487154722814,
+   "f1": 0.20718342532597395,
+   "pattern_recall": 0.36771579931442816,
+   "attempts": {
+    "BIPARTITE": [
+     18,
+     49
+    ],
+    "CYCLE": [
+     49,
+     54
+    ],
+    "FAN-IN": [
+     11,
+     40
+    ],
+    "FAN-OUT": [
+     14,
+     48
+    ],
+    "GATHER-SCATTER": [
+     31,
+     51
+    ],
+    "RANDOM": [
+     16,
+     41
+    ],
+    "SCATTER-GATHER": [
+     29,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  }
+ }
+}

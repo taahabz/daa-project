@@ -6,6 +6,7 @@ therefore lies on at least one cycle, which is what keeps the bound.
 """
 from time import perf_counter
 
+from . import graph as limits
 from .graph import SearchResult, out_of_budget
 from .scc import tarjan
 
@@ -32,7 +33,7 @@ def johnson(g, budget=None):
     deadline = perf_counter() + budget if budget is not None else float("inf")
     ptr, adj = g.simple()
     res = SearchResult()
-    steps = extra = 0
+    steps = extra = stored = 0
     where = [0] * g.n  # which live component a vertex is in; -1 = removed
     next_cid = 1
     todo, extra = _components(list(range(g.n)), ptr, adj, where, 0)
@@ -66,6 +67,10 @@ def johnson(g, budget=None):
                 if where[w] != cid:
                     continue
                 if w == s:
+                    stored += len(path)
+                    if stored > limits.MAX_STORED_HOPS:
+                        res.finished, res.stopped_by = False, "memory limit"
+                        break
                     res.cycles.append(tuple(path))
                     found[-1] = True
                 elif not blocked[w]:

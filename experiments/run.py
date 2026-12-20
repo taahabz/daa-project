@@ -73,7 +73,7 @@ def timed(fn):
     t = perf_counter()
     res = fn()
     dt = perf_counter() - t
-    reason = None if res.finished else (
+    reason = None if res.finished else res.stopped_by or (
         "cycle limit" if len(res.cycles) > graph_module.MAX_CYCLES else "time")
     return res, {"seconds": dt, "finished": res.finished, "stopped_by": reason,
                  "edges_explored": res.edges_explored, "cycles": len(res.cycles)}

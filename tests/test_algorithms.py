@@ -141,3 +141,20 @@ def test_scatter_gather_and_gather_scatter():
     # Same shape, but the receivers pay BEFORE they are paid.
     early = graph(5, [(0, v, 20 + v) for v in (1, 2, 3)] + [(v, 4, v) for v in (1, 2, 3)])
     assert scatter_gather(early, fan_out(early, 10, 3), 10) == []
+
+
+def test_johnson_stops_at_the_memory_limit(monkeypatch):
+    monkeypatch.setattr("launderlens.graph.MAX_STORED_HOPS", 100)
+    n = 8
+    res = johnson(graph(n, [(u, v, 0) for u in range(n) for v in range(n) if u != v]))
+    assert not res.finished and res.stopped_by == "memory limit"
+    assert sum(map(len, res.cycles)) <= 100
+
+
+@pytest.mark.parametrize("seed", range(400))
+def test_derived_control_flags_match_the_search(seed):
+    from experiments.control import windowed_flags
+    n, edges, L, w = random_case(seed)
+    g = graph(n, edges)
+    want = {e for c in windowed_cycles(g, L, w).cycles for e in c}
+    assert windowed_flags(g, bounded_cycles(g, L).cycles, w) == want

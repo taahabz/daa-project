@@ -1,0 +1,260 @@
+{
+ "dataset": "HI-Small",
+ "is_mock": false,
+ "python": "3.13.3",
+ "machine": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "config": {
+  "budget_seconds": 600,
+  "repeats": 3,
+  "slices": [
+   10000,
+   50000,
+   100000,
+   500000,
+   1000000,
+   5000000
+  ],
+  "grid_L": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "grid_w_hours": [
+   1,
+   6,
+   24,
+   48,
+   72,
+   96,
+   168
+  ],
+  "grid_k": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ],
+  "scatter_share": 0.5,
+  "strict_time": true
+ },
+ "settings": {
+  "tuned_on": "HI-Small",
+  "rule": "best F1 for each detector",
+  "L": 12,
+  "w_hours": 96,
+  "k": 10,
+  "fan_w_hours": 96,
+  "join_k": 10,
+  "join_w_hours": 96
+ },
+ "all_days": {
+  "A3": {
+   "flagged": 16754,
+   "true_positives": 769,
+   "precision": 0.04589948668974573,
+   "recall": 0.14854162642457022,
+   "f1": 0.07012904108339793,
+   "pattern_recall": 0.18105328762854472,
+   "attempts": {
+    "BIPARTITE": [
+     22,
+     49
+    ],
+    "CYCLE": [
+     54,
+     54
+    ],
+    "FAN-IN": [
+     12,
+     40
+    ],
+    "FAN-OUT": [
+     15,
+     48
+    ],
+    "GATHER-SCATTER": [
+     18,
+     51
+    ],
+    "RANDOM": [
+     16,
+     41
+    ],
+    "SCATTER-GATHER": [
+     14,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  },
+  "A3w": {
+   "flagged": 7398,
+   "true_positives": 641,
+   "precision": 0.08664503919978372,
+   "recall": 0.12381688236430365,
+   "f1": 0.101948310139165,
+   "pattern_recall": 0.16391399189778746,
+   "attempts": {
+    "BIPARTITE": [
+     19,
+     49
+    ],
+    "CYCLE": [
+     54,
+     54
+    ],
+    "FAN-IN": [
+     11,
+     40
+    ],
+    "FAN-OUT": [
+     15,
+     48
+    ],
+    "GATHER-SCATTER": [
+     17,
+     51
+    ],
+    "RANDOM": [
+     16,
+     41
+    ],
+    "SCATTER-GATHER": [
+     14,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  },
+  "A4": {
+   "flagged": 6420,
+   "true_positives": 591,
+   "precision": 0.09205607476635513,
+   "recall": 0.11415877921576202,
+   "f1": 0.10192291109769767,
+   "pattern_recall": 0.14833281396073544,
+   "attempts": {
+    "BIPARTITE": [
+     18,
+     49
+    ],
+    "CYCLE": [
+     49,
+     54
+    ],
+    "FAN-IN": [
+     11,
+     40
+    ],
+    "FAN-OUT": [
+     14,
+     48
+    ],
+    "GATHER-SCATTER": [
+     17,
+     51
+    ],
+    "RANDOM": [
+     16,
+     41
+    ],
+    "SCATTER-GATHER": [
+     14,
+     44
+    ],
+    "STACK": [
+     14,
+     43
+    ]
+   }
+  },
+  "A5 joins only": {
+   "flagged": 908,
+   "true_positives": 707,
+   "precision": 0.7786343612334802,
+   "recall": 0.1365655785203786,
+   "f1": 0.23237469186524237,
+   "pattern_recall": 0.22031785602991585,
+   "attempts": {
+    "BIPARTITE": [
+     0,
+     49
+    ],
+    "CYCLE": [
+     0,
+     54
+    ],
+    "FAN-IN": [
+     0,
+     40
+    ],
+    "FAN-OUT": [
+     0,
+     48
+    ],
+    "GATHER-SCATTER": [
+     14,
+     51
+    ],
+    "RANDOM": [
+     0,
+     41
+    ],
+    "SCATTER-GATHER": [
+     15,
+     44
+    ],
+    "STACK": [
+     0,
+     43
+    ]
+   }
+  }
+ },
+ "first_10_days": {
+  "A3": {
+   "flagged": 16642,
+   "true_positives": 676,
+   "precision": 0.04062011777430597,
+   "recall": 0.14949137549756744,
+   "f1": 0.06388206388206388,
+   "pattern_recall": null
+  },
+  "A3w": {
+   "flagged": 7304,
+   "true_positives": 565,
+   "precision": 0.07735487404162103,
+   "recall": 0.12494471472799647,
+   "f1": 0.09555217317774395,
+   "pattern_recall": null
+  },
+  "A4": {
+   "flagged": 6334,
+   "true_positives": 521,
+   "precision": 0.08225449952636564,
+   "recall": 0.11521450685537372,
+   "f1": 0.09598378776713337,
+   "pattern_recall": null
+  },
+  "A5 joins only": {
+   "flagged": 652,
+   "true_positives": 470,
+   "precision": 0.7208588957055214,
+   "recall": 0.10393631136665192,
+   "f1": 0.1816776188635485,
+   "pattern_recall": null
+  }
+ }
+}

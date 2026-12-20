@@ -1,0 +1,396 @@
+{
+ "dataset": "HI-Small",
+ "is_mock": false,
+ "python": "3.13.3",
+ "machine": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "config": {
+  "budget_seconds": 600,
+  "repeats": 3,
+  "slices": [
+   10000,
+   50000,
+   100000,
+   500000,
+   1000000,
+   5000000
+  ],
+  "grid_L": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "grid_w_hours": [
+   1,
+   6,
+   24,
+   48,
+   72,
+   96,
+   168
+  ],
+  "grid_k": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ],
+  "scatter_share": 0.5,
+  "strict_time": true
+ },
+ "key": {
+  "L": 12,
+  "w": 5760,
+  "budget": 600,
+  "repeats": 3,
+  "strict": true,
+  "transfers": 5078345
+ },
+ "rows": [
+  {
+   "method": "A2",
+   "m": 10000,
+   "n": 12254,
+   "span_minutes": 0,
+   "seconds": 0.012896500003989786,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 2640,
+   "cycles": 0,
+   "all_seconds": [
+    0.015080499986652285,
+    0.01258179999422282,
+    0.012896500003989786
+   ],
+   "peak_mb": 4.857972
+  },
+  {
+   "method": "A3",
+   "m": 10000,
+   "n": 12254,
+   "span_minutes": 0,
+   "seconds": 0.00422699999762699,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 2650,
+   "cycles": 0,
+   "all_seconds": [
+    0.004168800020124763,
+    0.004338999977335334,
+    0.00422699999762699
+   ],
+   "peak_mb": 0.622976
+  },
+  {
+   "method": "A4",
+   "m": 10000,
+   "n": 12254,
+   "span_minutes": 0,
+   "seconds": 0.003049299994017929,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.003049999999348074,
+    0.003049299994017929,
+    0.001587499980814755
+   ],
+   "peak_mb": 0.000884
+  },
+  {
+   "method": "A4 + SCC",
+   "m": 10000,
+   "n": 12254,
+   "span_minutes": 0,
+   "seconds": 0.006831000035163015,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.006659200007561594,
+    0.007009199995081872,
+    0.006831000035163015
+   ],
+   "peak_mb": 1.801768
+  },
+  {
+   "method": "A2",
+   "m": 50000,
+   "n": 57039,
+   "span_minutes": 4,
+   "seconds": 0.09648149996064603,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 12484,
+   "cycles": 0,
+   "all_seconds": [
+    0.09453210001811385,
+    0.10298559995135292,
+    0.09648149996064603
+   ],
+   "peak_mb": 21.92754
+  },
+  {
+   "method": "A3",
+   "m": 50000,
+   "n": 57039,
+   "span_minutes": 4,
+   "seconds": 0.023859099950641394,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 12801,
+   "cycles": 0,
+   "all_seconds": [
+    0.024968900019302964,
+    0.023859099950641394,
+    0.023751000000629574
+   ],
+   "peak_mb": 3.00404
+  },
+  {
+   "method": "A4",
+   "m": 50000,
+   "n": 57039,
+   "span_minutes": 4,
+   "seconds": 0.008303099952172488,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 753,
+   "cycles": 0,
+   "all_seconds": [
+    0.008269200043287128,
+    0.008681100036483258,
+    0.008303099952172488
+   ],
+   "peak_mb": 0.001004
+  },
+  {
+   "method": "A4 + SCC",
+   "m": 50000,
+   "n": 57039,
+   "span_minutes": 4,
+   "seconds": 0.03380899998592213,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.04027099994709715,
+    0.032806400035042316,
+    0.03380899998592213
+   ],
+   "peak_mb": 8.568112
+  },
+  {
+   "method": "A2",
+   "m": 100000,
+   "n": 105585,
+   "span_minutes": 9,
+   "seconds": 0.14478590001817793,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 23021,
+   "cycles": 0,
+   "all_seconds": [
+    0.13780100003350526,
+    0.14478590001817793,
+    0.15847999998368323
+   ],
+   "peak_mb": 42.177104
+  },
+  {
+   "method": "A3",
+   "m": 100000,
+   "n": 105585,
+   "span_minutes": 9,
+   "seconds": 0.041033699992112815,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 24046,
+   "cycles": 0,
+   "all_seconds": [
+    0.042638499988242984,
+    0.041033699992112815,
+    0.03970819996902719
+   ],
+   "peak_mb": 5.590816
+  },
+  {
+   "method": "A4",
+   "m": 100000,
+   "n": 105585,
+   "span_minutes": 9,
+   "seconds": 0.018764099979307503,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 3715,
+   "cycles": 0,
+   "all_seconds": [
+    0.018053999985568225,
+    0.0193367000319995,
+    0.018764099979307503
+   ],
+   "peak_mb": 0.001008
+  },
+  {
+   "method": "A4 + SCC",
+   "m": 100000,
+   "n": 105585,
+   "span_minutes": 9,
+   "seconds": 0.05654660001164302,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.05689960002200678,
+    0.05654660001164302,
+    0.05502519995206967
+   ],
+   "peak_mb": 15.893864
+  },
+  {
+   "method": "A2",
+   "m": 500000,
+   "n": 327325,
+   "span_minutes": 339,
+   "seconds": 0.6457867000135593,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 112814,
+   "cycles": 4,
+   "all_seconds": [
+    0.6778251000214368,
+    0.6457867000135593,
+    0.6431965999654494
+   ],
+   "peak_mb": 118.419276
+  },
+  {
+   "method": "A3",
+   "m": 500000,
+   "n": 327325,
+   "span_minutes": 339,
+   "seconds": 0.16314880002755672,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 142401,
+   "cycles": 4,
+   "all_seconds": [
+    0.16438869998091832,
+    0.16314880002755672,
+    0.15729299996746704
+   ],
+   "peak_mb": 19.90228
+  },
+  {
+   "method": "A4",
+   "m": 500000,
+   "n": 327325,
+   "span_minutes": 339,
+   "seconds": 0.22071349999168888,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 182382,
+   "cycles": 4,
+   "all_seconds": [
+    0.21477660001255572,
+    0.22148890001699328,
+    0.22071349999168888
+   ],
+   "peak_mb": 0.00136
+  },
+  {
+   "method": "A4 + SCC",
+   "m": 500000,
+   "n": 327325,
+   "span_minutes": 339,
+   "seconds": 0.2603342999937013,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 4,
+   "cycles": 4,
+   "all_seconds": [
+    0.36756129999412224,
+    0.2603342999937013,
+    0.2417721000383608
+   ],
+   "peak_mb": 51.680544
+  },
+  {
+   "method": "A2",
+   "m": 1000000,
+   "n": 423828,
+   "span_minutes": 1234,
+   "seconds": 1.0822249000193551,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 276413,
+   "cycles": 36,
+   "all_seconds": [
+    1.0727738999994472,
+    1.0822249000193551,
+    1.12707310001133
+   ],
+   "peak_mb": 178.143328
+  },
+  {
+   "method": "A3",
+   "m": 1000000,
+   "n": 423828,
+   "span_minutes": 1234,
+   "seconds": 0.653646899969317,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 725699,
+   "cycles": 36,
+   "all_seconds": [
+    0.6791413999744691,
+    0.653646899969317,
+    0.6078334000194445
+   ],
+   "peak_mb": 33.330192
+  },
+  {
+   "method": "A4",
+   "m": 1000000,
+   "n": 423828,
+   "span_minutes": 1234,
+   "seconds": 1.5044437000178732,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 1797587,
+   "cycles": 57,
+   "all_seconds": [
+    1.90915209997911,
+    1.4587044999934733,
+    1.5044437000178732
+   ],
+   "peak_mb": 0.004936
+  },
+  {
+   "method": "A4 + SCC",
+   "m": 1000000,
+   "n": 423828,
+   "span_minutes": 1234,
+   "seconds": 0.44213609996950254,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 57,
+   "cycles": 57,
+   "all_seconds": [
+    0.4515549000352621,
+    0.43271459999959916,
+    0.44213609996950254
+   ],
+   "peak_mb": 73.442664
+  }
+ ]
+}
