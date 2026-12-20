@@ -60,10 +60,10 @@ Upper limit for Experiment 2: 6 sizes × 4 methods × 3 runs × 10 min = 12 hour
 
 | | Claim | Supported if | Verdict |
 |---|---|---|---|
-| H1 | Time order raises precision | A4 precision > A3w > A3 at the same L | |
-| H2 | A4 scales far beyond Johnson | A2 DNFs at a size A4 finishes | |
-| H3 | The SCC filter is safe and useful | 0 cycles lost; most accounts removed | |
-| H4 | Cycle methods miss fan shapes | Low A4 catch rate on fan-in / fan-out, higher for A5 | |
+| H1 | Time order raises precision | A4 precision > A3w > A3 at the same L | Supported, but the window does most of it |
+| H2 | A4 scales far beyond Johnson | A2 DNFs at a size A4 finishes | Only with the SCC filter; A3 is faster |
+| H3 | The SCC filter is safe and useful | 0 cycles lost; most accounts removed | Supported |
+| H4 | Cycle methods miss fan shapes | Low A4 catch rate on fan-in / fan-out, higher for A5 | Mostly supported |
 
 ## 6. Results
 

@@ -1,0 +1,264 @@
+{
+ "dataset": "HI-Small",
+ "is_mock": false,
+ "python": "3.13.3",
+ "machine": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "config": {
+  "budget_seconds": 600,
+  "repeats": 3,
+  "slices": [
+   10000,
+   50000,
+   100000,
+   500000,
+   1000000,
+   5000000
+  ],
+  "grid_L": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "grid_w_hours": [
+   1,
+   6,
+   24,
+   48,
+   72,
+   96,
+   168
+  ],
+  "grid_k": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ],
+  "scatter_share": 0.5,
+  "strict_time": true
+ },
+ "accounts_before": 515088,
+ "accounts_after": 23247,
+ "transfers_before": 5078345,
+ "transfers_after": 221352,
+ "scc_seconds": 1.1394074999843724,
+ "cycles_lost": null,
+ "search_without_filter": {
+  "seconds": 600.0003805999877,
+  "finished": false,
+  "stopped_by": "time",
+  "edges_explored": 953815040,
+  "cycles": 3285
+ },
+ "search_with_filter": {
+  "seconds": 11.362551199970767,
+  "finished": true,
+  "stopped_by": null,
+  "edges_explored": 19350437,
+  "cycles": 5771
+ },
+ "runtime": [
+  {
+   "L": 2,
+   "w_hours": 96,
+   "seconds": 0.32457389996852726,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 942921,
+   "cycles": 4511,
+   "all_seconds": [
+    0.5513623000006191,
+    0.32457389996852726,
+    0.29229700000723824
+   ]
+  },
+  {
+   "L": 3,
+   "w_hours": 96,
+   "seconds": 1.1362221000017598,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 3233781,
+   "cycles": 5050,
+   "all_seconds": [
+    1.3072471999912523,
+    1.1362221000017598,
+    1.116487400024198
+   ]
+  },
+  {
+   "L": 4,
+   "w_hours": 96,
+   "seconds": 2.7848755999584682,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 6927587,
+   "cycles": 5359,
+   "all_seconds": [
+    2.933899099996779,
+    2.7848755999584682,
+    2.576104999985546
+   ]
+  },
+  {
+   "L": 5,
+   "w_hours": 96,
+   "seconds": 4.9042432000278495,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 11115321,
+   "cycles": 5501,
+   "all_seconds": [
+    5.411701599950902,
+    4.9042432000278495,
+    4.686909299984109
+   ]
+  },
+  {
+   "L": 6,
+   "w_hours": 96,
+   "seconds": 6.626441600034013,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 14697270,
+   "cycles": 5579,
+   "all_seconds": [
+    6.626441600034013,
+    7.008219400013331,
+    6.586577499983832
+   ]
+  },
+  {
+   "L": 8,
+   "w_hours": 96,
+   "seconds": 9.11619560001418,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 18531170,
+   "cycles": 5619,
+   "all_seconds": [
+    9.345834899984766,
+    8.89240960002644,
+    9.11619560001418
+   ]
+  },
+  {
+   "L": 10,
+   "w_hours": 96,
+   "seconds": 9.861794600030407,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 19275847,
+   "cycles": 5707,
+   "all_seconds": [
+    9.823227699962445,
+    9.861794600030407,
+    11.076738999981899
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 1,
+   "seconds": 0.14418529998511076,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 15453,
+   "cycles": 44,
+   "all_seconds": [
+    0.18836520001059398,
+    0.14418529998511076,
+    0.12046810000902042
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 6,
+   "seconds": 0.16905959998257458,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 104347,
+   "cycles": 318,
+   "all_seconds": [
+    0.17390160000650212,
+    0.16905959998257458,
+    0.163877000042703
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 24,
+   "seconds": 0.5347478000330739,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 733106,
+   "cycles": 1360,
+   "all_seconds": [
+    0.63262869999744,
+    0.5347478000330739,
+    0.5196380999987014
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 48,
+   "seconds": 1.745641199988313,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 2857723,
+   "cycles": 2721,
+   "all_seconds": [
+    1.9039360999595374,
+    1.745641199988313,
+    1.6667715000221506
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 72,
+   "seconds": 4.611812199989799,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 7520568,
+   "cycles": 4090,
+   "all_seconds": [
+    4.611812199989799,
+    4.5335896000033244,
+    4.723827000008896
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 96,
+   "seconds": 11.889608900004532,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 19350437,
+   "cycles": 5771,
+   "all_seconds": [
+    13.324401299993042,
+    11.624389400007203,
+    11.889608900004532
+   ]
+  },
+  {
+   "L": 12,
+   "w_hours": 168,
+   "seconds": 145.42663639999228,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 210994510,
+   "cycles": 12295,
+   "all_seconds": [
+    159.44343640003353,
+    145.42663639999228,
+    137.41105029999744
+   ]
+  }
+ ]
+}

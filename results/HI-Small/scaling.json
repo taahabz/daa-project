@@ -391,6 +391,62 @@
     0.44213609996950254
    ],
    "peak_mb": 73.442664
+  },
+  {
+   "method": "A2",
+   "m": 5000000,
+   "n": 514898,
+   "span_minutes": 13821,
+   "seconds": 3.1264253999688663,
+   "finished": false,
+   "stopped_by": "memory limit",
+   "edges_explored": 3422094,
+   "cycles": 12804
+  },
+  {
+   "method": "A3",
+   "m": 5000000,
+   "n": 514898,
+   "span_minutes": 13821,
+   "seconds": 8.34495880000759,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 13892077,
+   "cycles": 4190,
+   "all_seconds": [
+    8.34495880000759,
+    10.949074300006032,
+    7.774531200004276
+   ],
+   "peak_mb": 110.861656
+  },
+  {
+   "method": "A4",
+   "m": 5000000,
+   "n": 514898,
+   "span_minutes": 13821,
+   "seconds": 600.0009241999942,
+   "finished": false,
+   "stopped_by": "time",
+   "edges_explored": 985653248,
+   "cycles": 3064
+  },
+  {
+   "method": "A4 + SCC",
+   "m": 5000000,
+   "n": 514898,
+   "span_minutes": 13821,
+   "seconds": 15.372598999994807,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 17427327,
+   "cycles": 5273,
+   "all_seconds": [
+    16.20824409998022,
+    15.372598999994807,
+    15.353779600001872
+   ],
+   "peak_mb": 135.429232
   }
  ]
 }

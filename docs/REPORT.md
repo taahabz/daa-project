@@ -106,7 +106,7 @@ Four facts shape the experiments:
 
 **Metrics.** Precision, recall and F1 over transfers. An attempt counts as caught when at least half its transfers are flagged.
 
-**Timing.** Median of three runs, with the graph already in memory, a 10-minute budget, and one process at a time on an ordinary Windows 11 laptop. Runs over budget, or over 5 million cycles, are marked DNF and never scored. After a DNF, larger sizes are not attempted. Memory is measured separately.
+**Timing.** Median of three runs, with the graph already in memory, a 10-minute budget, and one process at a time on an ordinary Windows 11 laptop. Runs over budget, over 5 million cycles, or over 30 million stored hops are marked DNF and never scored. After a DNF, larger sizes are not attempted. Memory is measured separately.
 
 **Scaling slices** are the first m transfers by time. They measure cost only: short slices cut through laundering attempts.
 
@@ -114,16 +114,84 @@ Four facts shape the experiments:
 
 ## 7. Results
 
-_Pending: the experiments are running._
+Full tables are in `results/HI-Small/tables.md` and `results/LI-Small/tables.md`. The chosen settings were L = 12, w = 96 hours and k = 10.
+
+### 7.1 Accuracy
+
+| Method | HI-Small precision | HI-Small recall | HI-Small F1 | LI-Small precision | LI-Small recall | LI-Small F1 |
+|---|---|---|---|---|---|---|
+| A3 Structural | 4.59% | 14.85% | 0.070 | 2.21% | 10.52% | 0.037 |
+| A3w Window only | 8.66% | 12.38% | 0.102 | 3.04% | 7.29% | 0.043 |
+| **A4 Temporal** | **9.21%** | 11.42% | 0.102 | **3.43%** | 7.27% | 0.047 |
+| A5 Fan-in/out | 0.34% | 45.76% | 0.007 | 0.16% | 42.30% | 0.003 |
+| **A5 joins only** | **77.86%** | 13.66% | **0.232** | **61.88%** | 6.28% | **0.114** |
+| A4 + A5 joins | 17.68% | 25.01% | 0.207 | 6.10% | 13.55% | 0.084 |
+
+The A3w search did not finish. Its scores were derived exactly from A3's loops by checking which transfers can complete a loop within the window; tests confirm that this equals the search's own answer on 400 random graphs.
+
+![Precision against recall](../results/HI-Small/precision_recall.png)
+
+### 7.2 Patterns caught (HI-Small)
+
+| Pattern | A3 | A4 | A5 | A5 joins | A4 + A5 joins |
+|---|---|---|---|---|---|
+| Cycle | 54 / 54 | 49 / 54 | 0 / 54 | 0 / 54 | 49 / 54 |
+| Fan-in | 12 / 40 | 11 / 40 | 21 / 40 | 0 / 40 | 11 / 40 |
+| Fan-out | 15 / 48 | 14 / 48 | 21 / 48 | 0 / 48 | 14 / 48 |
+| Scatter-gather | 14 / 44 | 14 / 44 | 19 / 44 | 15 / 44 | 29 / 44 |
+| Gather-scatter | 18 / 51 | 17 / 51 | 29 / 51 | 14 / 51 | 31 / 51 |
+| Bipartite | 22 / 49 | 18 / 49 | 1 / 49 | 0 / 49 | 18 / 49 |
+| Random | 16 / 41 | 16 / 41 | 1 / 41 | 0 / 41 | 16 / 41 |
+| Stack | 14 / 43 | 14 / 43 | 0 / 43 | 0 / 43 | 14 / 43 |
+
+![Attempts caught by pattern](../results/HI-Small/catch_rate.png)
+
+### 7.3 Scaling (median seconds)
+
+| Transfers | A2 Johnson | A3 Structural | A4 Temporal | A4 + SCC |
+|---|---|---|---|---|
+| 10,000 | 0.01 | 0.004 | 0.003 | 0.007 |
+| 50,000 | 0.10 | 0.02 | 0.01 | 0.03 |
+| 100,000 | 0.14 | 0.04 | 0.02 | 0.06 |
+| 500,000 | 0.65 | 0.16 | 0.22 | 0.26 |
+| 1,000,000 | 1.08 | 0.65 | 1.50 | 0.44 |
+| 5,000,000 | DNF (memory) | 8.34 | DNF (time) | 15.37 |
+
+Johnson's algorithm stopped after about 3 seconds at 5 million transfers because it reached the memory limit of 30 million stored hops. It had found 12,804 cycles averaging more than 2,000 hops each.
+
+![Runtime as the graph grows](../results/HI-Small/scaling.png)
+
+### 7.4 The SCC filter (HI-Small)
+
+| | Before | After |
+|---|---|---|
+| Accounts | 515,088 | 23,247 (4.5%) |
+| Transfers | 5,078,345 | 221,352 (4.4%) |
+| A4 search | not finished in 600 s | 11.4 s |
+
+The filter itself took 1.1 s.
 
 ## 8. Discussion
 
-_Pending._
+**H1, time order raises precision: supported, but the window does most of the work.** A4 doubled A3's precision on HI-Small (9.2% against 4.6%) and raised it by about half on LI-Small. The control separates the two causes. On HI-Small the window alone raised precision from 4.59% to 8.66%; adding order raised it only to 9.21%, lost some recall, and left F1 unchanged. On LI-Small order helped a little more: precision rose from 3.04% to 3.43% with almost no recall lost. Our central claim, that order is the key, is therefore only weakly supported.
+
+**H2, A4 scales far beyond Johnson: supported only with the filter.** Johnson and unfiltered A4 both failed at 5 million transfers; A4 with the filter took 15 s. A4 was **not** faster than plain A3, which took 8 s unfiltered. A3 merges repeated transfers between two accounts into one link, while A4 must consider each one. One account sends 168,672 transfers, which makes that expensive. The proposal expected time order to make the search faster than the structural one. On this data it did not.
+
+**H3, the SCC filter is safe and useful: supported.** It removed over 95% of accounts in about a second and turned a search that did not finish into one that took 11 s. We could not count lost cycles on the full graph, because the unfiltered search never finished. The proof in section 4 covers that case. In addition, both versions found 57 cycles at 1 million transfers, and the filter never changed an answer on the 1,000 random graphs.
+
+**H4, cycle methods miss fan shapes: mostly supported.** A4 caught 49 of 54 cycles but only 25 of 88 fan-in and fan-out attempts; A5 caught 42 of 88 and no cycles.
+
+**The best detector was not the one we proposed.** Counting fans alone is close to useless, because ordinary businesses also pay or collect from many accounts. Requiring a fan-out to be followed by a matching fan-in, or the reverse, raised precision from 0.3% to 78% on HI-Small and from 0.2% to 62% on LI-Small. It catches only those two shapes, so it complements A4.
+
+**Scaling numbers need care.** The first 100,000 transfers span about 9 minutes and contain no cycles, so the small sizes mostly measure start-up cost. The fitted growth exponents (0.9 to 1.3) describe finished runs only and leave out the sizes where Johnson and unfiltered A4 failed.
+
+**The tail matters little.** Leaving out everything after day 10 lowers HI-Small precision slightly (A4 8.2%, joins 72%) and does not change the order of the methods.
 
 ## 9. Limits
 
 - The data is synthetic. Results show what the method can do, not a real-world rate.
 - Settings were tuned and scored on the same HI-Small file, so its scores are optimistic. LI-Small is the fair test.
+- Even A4's precision is low: on HI-Small about 9 of every 10 transfers it flags are not labelled as laundering.
 - Amounts are not used. Some false alarms might be removed by checking that similar sums move round the loop.
 - Timings are for pure Python on one machine. The growth rates matter more than the seconds.
 - A flag is a reason for a person to look, not an accusation.

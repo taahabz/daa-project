@@ -1,0 +1,244 @@
+{
+ "dataset": "LI-Small",
+ "is_mock": false,
+ "python": "3.13.3",
+ "machine": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "config": {
+  "budget_seconds": 600,
+  "repeats": 3,
+  "slices": [
+   10000,
+   50000,
+   100000,
+   500000,
+   1000000,
+   5000000
+  ],
+  "grid_L": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "grid_w_hours": [
+   1,
+   6,
+   24,
+   48,
+   72,
+   96,
+   168
+  ],
+  "grid_k": [
+   3,
+   5,
+   10,
+   15,
+   20
+  ],
+  "scatter_share": 0.5,
+  "strict_time": true
+ },
+ "accounts": 705907,
+ "transfers": 6924049,
+ "laundering": 3565,
+ "laundering_rate": 0.0005148721506736881,
+ "start": "2022/09/01 00:00",
+ "days": 16.644444444444446,
+ "per_day": [
+  {
+   "day": 0,
+   "transfers": 1524807,
+   "laundering": 310
+  },
+  {
+   "day": 1,
+   "transfers": 1027758,
+   "laundering": 350
+  },
+  {
+   "day": 2,
+   "transfers": 283326,
+   "laundering": 292
+  },
+  {
+   "day": 3,
+   "transfers": 282476,
+   "laundering": 291
+  },
+  {
+   "day": 4,
+   "transfers": 657397,
+   "laundering": 370
+  },
+  {
+   "day": 5,
+   "transfers": 657170,
+   "laundering": 380
+  },
+  {
+   "day": 6,
+   "transfers": 658504,
+   "laundering": 368
+  },
+  {
+   "day": 7,
+   "transfers": 657938,
+   "laundering": 402
+  },
+  {
+   "day": 8,
+   "transfers": 891573,
+   "laundering": 367
+  },
+  {
+   "day": 9,
+   "transfers": 282877,
+   "laundering": 301
+  },
+  {
+   "day": 10,
+   "transfers": 77,
+   "laundering": 47
+  },
+  {
+   "day": 11,
+   "transfers": 48,
+   "laundering": 27
+  },
+  {
+   "day": 12,
+   "transfers": 48,
+   "laundering": 29
+  },
+  {
+   "day": 13,
+   "transfers": 31,
+   "laundering": 18
+  },
+  {
+   "day": 14,
+   "transfers": 9,
+   "laundering": 6
+  },
+  {
+   "day": 15,
+   "transfers": 7,
+   "laundering": 5
+  },
+  {
+   "day": 16,
+   "transfers": 3,
+   "laundering": 2
+  }
+ ],
+ "distinct_minutes": 14533,
+ "laundering_in_patterns_share": 0.28695652173913044,
+ "pattern_rows_unmatched": 0,
+ "patterns": {
+  "BIPARTITE": {
+   "attempts": 16,
+   "transfers": 129
+  },
+  "CYCLE": {
+   "attempts": 12,
+   "transfers": 83
+  },
+  "FAN-IN": {
+   "attempts": 12,
+   "transfers": 73
+  },
+  "FAN-OUT": {
+   "attempts": 19,
+   "transfers": 149
+  },
+  "GATHER-SCATTER": {
+   "attempts": 12,
+   "transfers": 150
+  },
+  "RANDOM": {
+   "attempts": 15,
+   "transfers": 77
+  },
+  "SCATTER-GATHER": {
+   "attempts": 13,
+   "transfers": 182
+  },
+  "STACK": {
+   "attempts": 18,
+   "transfers": 180
+  }
+ },
+ "cycle_attempts": [
+  {
+   "hops": 11,
+   "hours": 89.08333333333333,
+   "has_ties": false
+  },
+  {
+   "hops": 3,
+   "hours": 50.083333333333336,
+   "has_ties": false
+  },
+  {
+   "hops": 2,
+   "hours": 88.58333333333333,
+   "has_ties": false
+  },
+  {
+   "hops": 10,
+   "hours": 94.5,
+   "has_ties": false
+  },
+  {
+   "hops": 11,
+   "hours": 68.93333333333334,
+   "has_ties": false
+  },
+  {
+   "hops": 7,
+   "hours": 93.81666666666666,
+   "has_ties": false
+  },
+  {
+   "hops": 2,
+   "hours": 34.35,
+   "has_ties": false
+  },
+  {
+   "hops": 3,
+   "hours": 90.21666666666667,
+   "has_ties": false
+  },
+  {
+   "hops": 4,
+   "hours": 54.63333333333333,
+   "has_ties": false
+  },
+  {
+   "hops": 4,
+   "hours": 28.983333333333334,
+   "has_ties": false
+  },
+  {
+   "hops": 13,
+   "hours": 94.61666666666666,
+   "has_ties": false
+  },
+  {
+   "hops": 13,
+   "hours": 95.28333333333333,
+   "has_ties": false
+  }
+ ],
+ "cycle_attempts_with_ties": 0,
+ "self_transfers": 804477,
+ "max_out_transfers": 222037,
+ "max_in_transfers": 1553,
+ "largest_scc": 17827,
+ "accounts_on_no_loop": 679552
+}

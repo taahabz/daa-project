@@ -102,6 +102,16 @@ def tables(R, name):
                           for kind in ms[0][1]["attempts"]]))
     else:
         out.append("pending\n")
+    if R.get("control"):
+        out.append("## R4. Window against order\n")
+        out.append("Same L and w. A3w's flags are derived from A3's loops, because its own "
+                   "search may not finish (`experiments/control.py`).\n")
+        both = [R["control"][x] for x in ("all_days", "first_10_days")]
+        out.append(table(["Method"] + [f"{m}{s}" for s in ("", ", days 1-10")
+                                       for m in ("Precision", "Recall", "F1")],
+                         [[NAMES[k]] + [x for r in both for x in (
+                             pct(r[k]["precision"]), pct(r[k]["recall"]), f"{r[k]['f1']:.4f}")]
+                          for k in both[0]]))
     out.append("## SCC filter\n")
     a = R.get("ablation")
     if a:
