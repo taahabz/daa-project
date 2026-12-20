@@ -53,6 +53,7 @@
   "join_k": 10,
   "join_w_hours": 96
  },
+ "a7_flags_equal_a4": true,
  "all_days": {
   "A3": {
    "flagged": 16754,

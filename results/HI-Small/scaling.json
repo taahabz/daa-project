@@ -447,6 +447,108 @@
     15.353779600001872
    ],
    "peak_mb": 135.429232
+  },
+  {
+   "method": "A7 + SCC",
+   "m": 10000,
+   "n": 12254,
+   "span_minutes": 0,
+   "seconds": 0.006986199994571507,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.006847499986179173,
+    0.006986199994571507,
+    0.00731159996939823
+   ],
+   "peak_mb": 1.801768
+  },
+  {
+   "method": "A7 + SCC",
+   "m": 50000,
+   "n": 57039,
+   "span_minutes": 4,
+   "seconds": 0.03445150004699826,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.03445150004699826,
+    0.03788800002075732,
+    0.03430260001914576
+   ],
+   "peak_mb": 8.568112
+  },
+  {
+   "method": "A7 + SCC",
+   "m": 100000,
+   "n": 105585,
+   "span_minutes": 9,
+   "seconds": 0.09007450001081452,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 0,
+   "cycles": 0,
+   "all_seconds": [
+    0.10447439999552444,
+    0.08467390004079789,
+    0.09007450001081452
+   ],
+   "peak_mb": 15.893864
+  },
+  {
+   "method": "A7 + SCC",
+   "m": 500000,
+   "n": 327325,
+   "span_minutes": 339,
+   "seconds": 0.28663070005131885,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 24,
+   "cycles": 4,
+   "all_seconds": [
+    0.28663070005131885,
+    0.2752763000316918,
+    0.33708630001638085
+   ],
+   "peak_mb": 51.680544
+  },
+  {
+   "method": "A7 + SCC",
+   "m": 1000000,
+   "n": 423828,
+   "span_minutes": 1234,
+   "seconds": 0.7629855999839492,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 251,
+   "cycles": 36,
+   "all_seconds": [
+    0.7629855999839492,
+    0.7381224000127986,
+    0.7990869000204839
+   ],
+   "peak_mb": 73.442664
+  },
+  {
+   "method": "A7 + SCC",
+   "m": 5000000,
+   "n": 514898,
+   "span_minutes": 13821,
+   "seconds": 1.4838749000336975,
+   "finished": true,
+   "stopped_by": null,
+   "edges_explored": 578507,
+   "cycles": 2519,
+   "all_seconds": [
+    1.5067303000250831,
+    1.4838749000336975,
+    1.4308211000170559
+   ],
+   "peak_mb": 135.429232
   }
  ]
 }

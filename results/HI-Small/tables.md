@@ -18,16 +18,16 @@ A4 window 96 h. A5: k = 10, window 96 h. A5 joins: k = 10, window 96 h. Tuned on
 
 ## R2. Scaling (median seconds)
 
-| Transfers | Time span | A2 Johnson | A3 Structural | A4 Temporal | A4 + SCC |
-|---|---|---|---|---|---|
-| 10,000 | 0.0 h | 0.01 | 0.0042 | 0.0030 | 0.0068 |
-| 50,000 | 0.1 h | 0.10 | 0.02 | 0.0083 | 0.03 |
-| 100,000 | 0.1 h | 0.14 | 0.04 | 0.02 | 0.06 |
-| 500,000 | 5.7 h | 0.65 | 0.16 | 0.22 | 0.26 |
-| 1,000,000 | 20.6 h | 1.08 | 0.65 | 1.50 | 0.44 |
-| 5,000,000 | 230.3 h | DNF | 8.34 | DNF | 15.37 |
+| Transfers | Time span | A2 Johnson | A3 Structural | A4 Temporal | A4 + SCC | A7 Loops first + SCC |
+|---|---|---|---|---|---|---|
+| 10,000 | 0.0 h | 0.01 | 0.0042 | 0.0030 | 0.0068 | 0.0070 |
+| 50,000 | 0.1 h | 0.10 | 0.02 | 0.0083 | 0.03 | 0.03 |
+| 100,000 | 0.1 h | 0.14 | 0.04 | 0.02 | 0.06 | 0.09 |
+| 500,000 | 5.7 h | 0.65 | 0.16 | 0.22 | 0.26 | 0.29 |
+| 1,000,000 | 20.6 h | 1.08 | 0.65 | 1.50 | 0.44 | 0.76 |
+| 5,000,000 | 230.3 h | DNF | 8.34 | DNF | 15.37 | 1.48 |
 
-Growth exponent (slope of log time on log transfers, finished runs only): A2 Johnson 0.94; A3 Structural 1.18; A4 Temporal 1.34; A4 + SCC 1.16
+Growth exponent (slope of log time on log transfers, finished runs only): A2 Johnson 0.94; A3 Structural 1.18; A4 Temporal 1.34; A4 + SCC 1.16; A7 Loops first + SCC 0.89
 
 ## R3. Attempts caught, per pattern (caught / total)
 

@@ -24,12 +24,14 @@ from matplotlib.patheffects import withStroke  # noqa: E402
 from experiments import trace  # noqa: E402
 
 COLOR = {"A4": "#257de0", "A4 + SCC": "#257de0", "A3": "#f47230", "A3w": "#f47230",
-         "A5": "#00b894", "A2": "#666666"}
+         "A5": "#00b894", "A2": "#666666",
+         "A7 + SCC": "#00b894"}
 INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 NAMES = {"A2": "A2 Johnson", "A3": "A3 Structural", "A3w": "A3w Window only",
          "A4": "A4 Temporal", "A4 (full L)": "A4 Temporal, full L", "A5": "A5 Fan-in/out",
          "A5 joins only": "A5 joins only", "A4 + A5": "A4 + A5",
-         "A4 + A5 joins only": "A4 + A5 joins", "A4 + SCC": "A4 + SCC"}
+         "A4 + A5 joins only": "A4 + A5 joins", "A4 + SCC": "A4 + SCC",
+         "A7 + SCC": "A7 Loops first + SCC"}
 
 
 def growth(rows):
@@ -81,7 +83,7 @@ def tables(R, name):
     out.append("## R2. Scaling (median seconds)\n")
     if R.get("scaling"):
         rows = R["scaling"]["rows"]
-        ms = [m for m in ("A2", "A3", "A4", "A4 + SCC") if any(r["method"] == m for r in rows)]
+        ms = [m for m in ("A2", "A3", "A4", "A4 + SCC", "A7 + SCC") if any(r["method"] == m for r in rows)]
         at = {(r["m"], r["method"]): r for r in rows}
         body = []
         for m in sorted({r["m"] for r in rows}):
@@ -149,7 +151,7 @@ def charts(R, name, folder):
                        "Median seconds (log scale)", mock)
         rows = R["scaling"]["rows"]
         ends = []
-        for method in ("A2", "A3", "A4", "A4 + SCC"):
+        for method in ("A2", "A3", "A4", "A4 + SCC", "A7 + SCC"):
             mine = sorted((r for r in rows if r["method"] == method), key=lambda r: r["m"])
             ok = [r for r in mine if r["finished"]]
             if not ok:

@@ -39,8 +39,9 @@ Notation: n accounts, m transfers, C cycles, L the maximum number of hops, w the
 | A4 | Temporal cycle search | **Proposed** | O(m · dω^(L-1)) worst case | O(L) |
 | A5 | Sliding-window fan detector | Splitting and gathering | O(m log m) sort, O(m) sweep | O(m) |
 | A6 | Brute force | Correctness check, tiny graphs | O(n!) | O(n) |
+| A7 | Loops-first temporal | **Faster route to A4's answer** | A3, plus O(s · k · log s + T) per loop | O(m + loops) |
 
-Space excludes the graph, O(n + m), and the output. Dω for A3w counts transfers anywhere in the window, not only later ones. The A4 bound omits a log d factor for the binary search at each extension. A5's joins cost extra, depending on how many transfers the flagged accounts' partners make.
+For A7, k is the loop's hops, s the number of transfers along it, and T the transfers it marks, counting repeats. Space excludes the graph, O(n + m), and the output. Dω for A3w counts transfers anywhere in the window, not only later ones. The A4 bound omits a log d factor for the binary search at each extension. A5's joins cost extra, depending on how many transfers the flagged accounts' partners make.
 
 **A1.** One depth-first pass finds groups of accounts that can all reach each other. We keep a transfer only if both ends are in the same group.
 
@@ -68,6 +69,8 @@ Each account's transfers are sorted by time, so the first valid one is found by 
 
 **A5.** Two pointers sweep each account's transfers in time order while a hash map counts distinct partners in the window. It runs on the full graph, because an account that only splits money may be on no loop and the SCC filter would remove it.
 
+**A7.** A4 repeats work when two accounts trade many times, because every transfer starts its own branch. A7 avoids this. It first lists account loops with A3, where repeated transfers count as one link. Then, for each loop and each possible first transfer, it goes round once taking the earliest usable transfer at every hop. If the trip fits in the window, it goes back round to find the latest usable transfer at every hop. Every transfer strictly between those two limits lies on a valid trip. The two-pass check comes from our teammate's RingTrace project; we added the window.
+
 ## 4. Correctness
 
 **The SCC filter loses no cycle.** Any two accounts on a cycle can reach each other along it, so they share a component. Every transfer on the cycle therefore joins accounts in the same component and is kept.
@@ -77,6 +80,8 @@ Each account's transfers are sorted by time, so the first valid one is found by 
 **A4 misses none.** Take any temporal cycle of at most L hops, with transfers e₁, ..., eₖ in time order. The search starts once from e₁. Suppose it has followed e₁, ..., eᵢ. Then eᵢ₊₁ leaves the current account, is later than eᵢ, lies in the window, and leads to an unvisited account or back to the start. So it is followed too. By induction the whole cycle is found.
 
 **A4 repeats none.** Times strictly increase, so the earliest transfer is unique, and only a search starting there can produce the cycle in order.
+
+**A7 flags the same transfers as A4.** Fix a loop and its first transfer. Taking the earliest usable transfer at each hop arrives no later than any other choice (by induction), so it gives the earliest possible time of reaching each account. The backward pass gives the latest possible time of leaving it. A transfer strictly between the two can be joined to both halves, and one outside them cannot. Doing this for every loop of at most L hops and every first transfer covers every temporal cycle. The flags were identical to brute force on the 1,000 random graphs and to A4 on both datasets.
 
 **Testing.** Every algorithm was compared with brute force on 1,000 random graphs of up to 6 accounts, including parallel transfers, self-transfers and tied times, each with and without the filter. Johnson's algorithm and A3 were also compared with the NetworkX library on 40 graphs of 25 accounts. All agreed. To check the tests themselves, we planted seven bugs one at a time; all were detected. The scatter-gather and gather-scatter joins were tested only on hand-made cases.
 
@@ -93,11 +98,12 @@ We use IBM's synthetic AML data (Altman et al., 2023). HI-Small is used for tuni
 | Self-transfers | 591,212 |
 | Most transfers sent by one account | 168,672 |
 
-Four facts shape the experiments:
+Five facts shape the experiments:
 
 - **Recall has a ceiling.** 38% of laundering transfers belong to no listed pattern, so a shape detector has no particular reason to find them. We also report recall over listed transfers only.
 - **Cycles are longer and slower than first assumed.** The 54 labelled cycles have 2 to 12 hops and last up to 96 hours. Within 72 hours, at most 25 of them could be caught.
 - **Five of the 54 labelled cycles do not run forward in time**, so no temporal search can catch them. No labelled cycle has tied timestamps, so the strict rule costs nothing there.
+- **Row order gives the answer away.** The file is not sorted by time, and each laundering attempt's transfers sit almost next to each other. All 327 attempts with two or more transfers fall inside a single 10,000-row block of the raw file; after sorting by time, only 3 do. Any method that cuts the raw file into blocks gets inflated scores (see `docs/COMPARISON.md`). We sort by time and search one graph.
 - **The data has an artificial tail.** Days 1-10 hold almost everything. The last 8 days hold about 1,100 transfers, more than half of them laundering. Scores include this tail.
 
 ## 6. Method
@@ -148,14 +154,16 @@ The A3w search did not finish. Its scores were derived exactly from A3's loops b
 
 ### 7.3 Scaling (median seconds)
 
-| Transfers | A2 Johnson | A3 Structural | A4 Temporal | A4 + SCC |
-|---|---|---|---|---|
-| 10,000 | 0.01 | 0.004 | 0.003 | 0.007 |
-| 50,000 | 0.10 | 0.02 | 0.01 | 0.03 |
-| 100,000 | 0.14 | 0.04 | 0.02 | 0.06 |
-| 500,000 | 0.65 | 0.16 | 0.22 | 0.26 |
-| 1,000,000 | 1.08 | 0.65 | 1.50 | 0.44 |
-| 5,000,000 | DNF (memory) | 8.34 | DNF (time) | 15.37 |
+| Transfers | A2 Johnson | A3 Structural | A4 Temporal | A4 + SCC | A7 + SCC |
+|---|---|---|---|---|---|
+| 10,000 | 0.01 | 0.004 | 0.003 | 0.007 | 0.007 |
+| 50,000 | 0.10 | 0.02 | 0.01 | 0.03 | 0.03 |
+| 100,000 | 0.14 | 0.04 | 0.02 | 0.06 | 0.09 |
+| 500,000 | 0.65 | 0.16 | 0.22 | 0.26 | 0.29 |
+| 1,000,000 | 1.08 | 0.65 | 1.50 | 0.44 | 0.76 |
+| 5,000,000 | DNF (memory) | 8.34 | DNF (time) | 15.37 | **1.48** |
+
+A7 was timed later than the other methods, on the same machine with the same settings.
 
 Johnson's algorithm stopped after about 3 seconds at 5 million transfers because it reached the memory limit of 30 million stored hops. It had found 12,804 cycles averaging more than 2,000 hops each.
 
@@ -176,6 +184,8 @@ The filter itself took 1.1 s.
 **H1, time order raises precision: supported, but the window does most of the work.** A4 doubled A3's precision on HI-Small (9.2% against 4.6%) and raised it by about half on LI-Small. The control separates the two causes. On HI-Small the window alone raised precision from 4.59% to 8.66%; adding order raised it only to 9.21%, lost some recall, and left F1 unchanged. On LI-Small order helped a little more: precision rose from 3.04% to 3.43% with almost no recall lost. Our central claim, that order is the key, is therefore only weakly supported.
 
 **H2, A4 scales far beyond Johnson: supported only with the filter.** Johnson and unfiltered A4 both failed at 5 million transfers; A4 with the filter took 15 s. A4 was **not** faster than plain A3, which took 8 s unfiltered. A3 merges repeated transfers between two accounts into one link, while A4 must consider each one. One account sends 168,672 transfers, which makes that expensive. The proposal expected time order to make the search faster than the structural one. On this data it did not.
+
+**Finding loops first fixes the slowdown.** A7 gives the same flags as A4 in 1.5 s at 5 million transfers, about ten times faster than A4 with the filter. The lesson is to separate the two questions: which accounts form a loop, and whether the times fit. It depends on the filtered graph having few loops (12,885 here). On a graph with far more loops, A3 would be the bottleneck and A4's early time checks could win.
 
 **H3, the SCC filter is safe and useful: supported.** It removed over 95% of accounts in about a second and turned a search that did not finish into one that took 11 s. We could not count lost cycles on the full graph, because the unfiltered search never finished. The proof in section 4 covers that case. In addition, both versions found 57 cycles at 1 million transfers, and the filter never changed an answer on the 1,000 random graphs.
 

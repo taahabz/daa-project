@@ -118,7 +118,7 @@ $("play").onclick=()=>{if(timer)return stop();if(at>last)at=0;$("play").textCont
 replay();
 
 // Scaling
-const colors={A2:"var(--a2)",A3:"var(--a3)",A4:"var(--a4)","A4 + SCC":"var(--a4)"};
+const colors={A2:"var(--a2)",A3:"var(--a3)",A4:"var(--a4)","A4 + SCC":"var(--a4)","A7 + SCC":"var(--a5)"};
 if(D.scaling){const rows=D.scaling.rows,ms=Object.keys(colors).filter(m=>rows.some(r=>r.method===m)),ok=rows.filter(r=>r.finished);
   const sizes=[...new Set(rows.map(r=>r.m))].sort((a,b)=>a-b),find=(m,k)=>rows.find(r=>r.m===m&&r.method===k);
   const lx=Math.log10,x0=lx(sizes[0]),x1=lx(sizes.at(-1)),y0=Math.floor(Math.min(...ok.map(r=>lx(r.seconds)))),y1=Math.ceil(Math.max(...ok.map(r=>lx(r.seconds)))+.01);
@@ -126,7 +126,7 @@ if(D.scaling){const rows=D.scaling.rows,ms=Object.keys(colors).filter(m=>rows.so
   for(let y=y0;y<=y1;y++)s+=`<line x1="70" x2="670" y1="${Y(10**y)}" y2="${Y(10**y)}" style="stroke:var(--line)"/><text class="m" x="62" y="${Y(10**y)+4}" text-anchor="end">${y<0?(10**y).toFixed(-y):num(10**y)} s</text>`;
   sizes.forEach(m=>s+=`<text class="m" x="${X(m)}" y="370" text-anchor="middle">${num(m)}</text>`);s+=`<text class="m" x="370" y="392" text-anchor="middle">Transfers</text>`;
   const ends=[];ms.forEach(k=>{const p=sizes.map(m=>find(m,k)).filter(r=>r&&r.finished);if(!p.length)return;
-    s+=`<polyline points="${p.map(r=>X(r.m)+","+Y(r.seconds)).join(" ")}" style="fill:none;stroke:${colors[k]};stroke-width:2;${k.includes("SCC")?"stroke-dasharray:6 4":""}"/>`;
+    s+=`<polyline points="${p.map(r=>X(r.m)+","+Y(r.seconds)).join(" ")}" style="fill:none;stroke:${colors[k]};stroke-width:2;${k==="A4 + SCC"?"stroke-dasharray:6 4":""}"/>`;
     p.forEach(r=>s+=`<circle cx="${X(r.m)}" cy="${Y(r.seconds)}" r="4.5" style="fill:${colors[k]};stroke:var(--card);stroke-width:2"/><circle class="hit" cx="${X(r.m)}" cy="${Y(r.seconds)}" r="13" style="fill:transparent" data-t="${esc(`${D.names[k]}\n${num(r.m)} transfers\n${secs(r)} s\n${num(r.edges_explored)} edges explored`)}"/>`);
     const e=p.at(-1),d=sizes.map(m=>find(m,k)).find(r=>r&&!r.finished);ends.push({x:X(e.m)+12,y:Y(e.seconds)+4,t:D.names[k]+(d?` (DNF at ${num(d.m)})`:"")})});
   ends.sort((a,b)=>a.y-b.y).forEach((e,i)=>{if(i)e.y=Math.max(e.y,ends[i-1].y+16);s+=`<text x="${e.x}" y="${e.y}" style="paint-order:stroke;stroke:var(--card);stroke-width:5px">${esc(e.t)}</text>`});

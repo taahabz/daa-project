@@ -9,6 +9,7 @@ from launderlens.bounded import bounded_cycles, transfers_on
 from launderlens.fan import fan_in, fan_out, gather_scatter, scatter_gather
 from launderlens.graph import TemporalGraph
 from launderlens.johnson import johnson
+from launderlens.loops_first import loops_first
 from launderlens.scc import scc_filter, tarjan
 from launderlens.temporal import temporal_cycles, windowed_cycles
 
@@ -58,6 +59,8 @@ def test_against_brute_force(seed):
 
     on = lambda cycles: {e for c in cycles for e in c}
     strict_eids = on(temporal_cycles(g, L, w).cycles)
+    for h in (g, f):
+        assert loops_first(h, L, w).flagged == on(brute.temporal(n, edges, L, w))
     loose_eids = on(temporal_cycles(g, L, w, strict=False).cycles)
     assert strict_eids <= loose_eids <= on(a3w) <= transfers_on(g, a3)
 
@@ -125,7 +128,7 @@ def test_budget_gives_dnf():
     g = graph(n, [(u, v, 0) for u in range(n) for v in range(n) if u != v])
     for res in (johnson(g, budget=0.05), bounded_cycles(g, n, budget=0.05),
                 temporal_cycles(g, n, 1, strict=False, budget=0.05),
-                windowed_cycles(g, n, 1, budget=0.05)):
+                windowed_cycles(g, n, 1, budget=0.05), loops_first(g, n, 1, budget=0.05)):
         assert not res.finished
 
 

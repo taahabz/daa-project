@@ -18,6 +18,7 @@ MAX_STORED_HOPS = 30_000_000  # same, for Johnson, whose cycles can be very long
 class SearchResult:
     cycles: list = field(default_factory=list)
     edges_explored: int = 0
+    flagged: set | None = None  # used by A7, which finds transfers, not cycles
     stopped_by: str | None = None  # set only for the stored-hops limit
     finished: bool = True  # False = stopped by the time or cycle limit (DNF)
 

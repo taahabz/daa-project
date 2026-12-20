@@ -14,7 +14,7 @@ Two things can hold us up, so start them first:
 ## Phases
 
 ### Phase 0: Setup
-- [ ] Download the four dataset files into `data/raw/` (names in the README)
+- [x] Download the four dataset files into `data/raw/` (names in the README)
 - [x] `git init`, with a `.gitignore` covering `data/`
 - [ ] Fill in the deadline and roles above
 - [ ] Check the course's required report format and whether a presentation is expected
@@ -32,23 +32,23 @@ Two things can hold us up, so start them first:
 ### Phase 2: Data
 - [x] Loader: CSV to integer arrays, cached to disk
 - [x] Patterns-file parser: each attempt, its type and its transactions
-- [ ] LI-Small (HI-Small is done): the dataset checks in [EXPERIMENTS.md](EXPERIMENTS.md#1-check-the-data-first)
+- [x] LI-Small (HI-Small is done): the dataset checks in [EXPERIMENTS.md](EXPERIMENTS.md#1-check-the-data-first)
 
 **Done when** row counts match the source files, every pattern transaction is matched to a row, and the checks are written up.
 
 ### Phase 3: Experiments
 - [x] Scoring code and benchmark runner (one result file per stage; scaling can resume)
-- [ ] Experiment 1: accuracy on HI-Small, then freeze L, w and k
-- [ ] Experiment 2: scaling
-- [ ] Experiment 3: SCC on/off and parameter sweeps
-- [ ] LI-Small, once, with frozen settings
+- [x] Experiment 1: accuracy on HI-Small, then freeze L, w and k
+- [x] Experiment 2: scaling
+- [x] Experiment 3: SCC on/off and parameter sweeps
+- [x] LI-Small, once, with frozen settings
 
 **Done when** tables R1 and R2 are filled from `results/`, with DNFs marked.
 
 ### Phase 4: Charts and report
-- [ ] Log-log runtime chart, precision-recall chart, per-pattern catch-rate chart
-- [ ] Report: problem, algorithms, complexity, correctness, results, discussion, limits
-- [ ] Verdict on H1-H4, including any that turn out false
+- [x] Log-log runtime chart, precision-recall chart, per-pattern catch-rate chart
+- [x] Report: problem, algorithms, complexity, correctness, results, discussion, limits
+- [x] Verdict on H1-H4, including any that turn out false
 - [ ] Apply [PROPOSAL_FIXES.md](PROPOSAL_FIXES.md) to the proposal text
 
 **Done when** the report could be submitted as it stands.
@@ -57,7 +57,7 @@ Two things can hold us up, so start them first:
 - [x] Ring viewer: accounts, transfers, amounts, times
 - [x] Step-by-step replay of A4 on a small example, beside A3 on the same graph
 - [x] Benchmark charts
-- [ ] Switch from mock to real results
+- [x] Switch from mock to real results
 
 **Done when** it runs offline on the presentation laptop.
 

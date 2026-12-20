@@ -1,4 +1,4 @@
-"""Two follow-up checks on the accuracy results. Not timed.
+"""Follow-up checks on the accuracy results. Not timed.
 
     python experiments/control.py HI-Small
 
@@ -6,6 +6,7 @@
    flag can be derived exactly from A3's loops: a transfer is flagged if some
    window of length w holds it and at least one transfer for every hop.
 2. Scores again without the data's artificial tail (after day 10).
+3. Confirms that A7 flags exactly the same transfers as A4.
 """
 import argparse
 import sys
@@ -17,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from experiments.run import (STRICT, fan_detect, fan_graphs, flagged_by, frozen,  # noqa: E402
                              open_dataset, save, scored)
 from launderlens.bounded import bounded_cycles, transfers_on  # noqa: E402
+from launderlens.loops_first import loops_first  # noqa: E402
 from launderlens.scc import scc_filter  # noqa: E402
 from launderlens.score import transaction_scores  # noqa: E402
 from launderlens.temporal import temporal_cycles  # noqa: E402
@@ -61,9 +63,10 @@ def main(name):
     flags = {"A3": transfers_on(f, a3.cycles), "A3w": windowed_flags(f, a3.cycles, w),
              "A4": flagged_by(a4.cycles),
              "A5 joins only": fan_detect(graphs, p["join_w_hours"] * 60, p["join_k"])[1]}
+    assert loops_first(f, p["L"], w).flagged == flags["A4"]  # A7 = A4, on real data
     assert flags["A4"] <= flags["A3w"] <= flags["A3"]
     early = d.time < MAIN_PERIOD
-    out = {"settings": p, "all_days": {k: scored(d, v) for k, v in flags.items()},
+    out = {"settings": p, "a7_flags_equal_a4": True, "all_days": {k: scored(d, v) for k, v in flags.items()},
            "first_10_days": {k: transaction_scores({e for e in v if early[e]}, d.label & early, [])
                              for k, v in flags.items()}}
     save(name, "control", out)

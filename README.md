@@ -6,15 +6,23 @@ Bank transfers become a time-stamped directed graph. We search it for laundering
 
 > Requiring money to move **forward in time** around a loop finds laundering more precisely, and with less work, than looking for loops alone.
 
-## Status
+## Results in brief
 
-The algorithms, experiment pipeline and dashboard are built. The cycle searches, SCC filter and fan detector match brute force on 1,000 random graphs. Experiments on the real data are in progress; until they finish, the dashboard shows clearly marked mock data. Progress is tracked in [docs/PLAN.md](docs/PLAN.md).
+On IBM's HI-Small file (5,078,345 transfers, 0.1% laundering):
+
+- **Temporal cycles double precision** over plain cycles (9.2% against 4.6%) and catch 49 of 54 labelled loops. Most of that gain comes from the 96-hour window; time order adds a little.
+- **Joining fan-outs to fan-ins is the most precise detector**, at 78%. On the untouched LI-Small file it reached 62%.
+- **The SCC filter removes 95% of accounts** in about a second. Without it, the temporal search did not finish in 10 minutes; with it, 11 to 15 seconds.
+- **Loops-first search takes 1.5 seconds** and flags the same transfers.
+
+The data is synthetic, and the settings were tuned on HI-Small. See the [report](docs/REPORT.md) for the full results and limits.
 
 ## Documents
 
 | File | Read it for |
 |---|---|
 | [docs/REPORT.md](docs/REPORT.md) | The report draft |
+| [docs/COMPARISON.md](docs/COMPARISON.md) | How this compares with our teammate's version, and what we took from it |
 | [docs/PLAN.md](docs/PLAN.md) | What we build, in what order, and what to cut if time runs short |
 | [docs/DESIGN.md](docs/DESIGN.md) | Code layout, data structures, exact algorithm definitions |
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | Dataset checks, experiments, metrics, results tables |
@@ -33,6 +41,7 @@ The original proposal is the `.docx` in this folder.
 | A3w | A3 plus the time window, without time order | Control we added: separates the effect of the window from the effect of order |
 | A4 | Temporal cycle search | **Proposed method** |
 | A5 | Sliding-window fan-in / fan-out, plus joins | Smurfing detector |
+| A7 | Loops-first temporal search | Same answer as A4, about 10 times faster at full size |
 | A6 | Brute force | Correctness check on tiny graphs |
 
 ## Run the tests

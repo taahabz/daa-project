@@ -30,6 +30,7 @@ from launderlens.bounded import bounded_cycles, transfers_on  # noqa: E402
 from launderlens.fan import fan_out, gather_scatter, scatter_gather  # noqa: E402
 from launderlens.johnson import johnson  # noqa: E402
 from launderlens.load import load  # noqa: E402
+from launderlens.loops_first import loops_first  # noqa: E402
 from launderlens.scc import scc_filter, tarjan  # noqa: E402
 from launderlens.score import attempts_caught, transaction_scores  # noqa: E402
 from launderlens.temporal import temporal_cycles, windowed_cycles  # noqa: E402
@@ -283,7 +284,8 @@ def scaling(name):
         "A2": lambda g: johnson(g, BUDGET),
         "A3": lambda g: bounded_cycles(g, L, BUDGET),
         "A4": lambda g: temporal_cycles(g, L, w, STRICT, BUDGET),
-        "A4 + SCC": lambda g: temporal_cycles(scc_filter(g), L, w, STRICT, BUDGET)}
+        "A4 + SCC": lambda g: temporal_cycles(scc_filter(g), L, w, STRICT, BUDGET),
+        "A7 + SCC": lambda g: loops_first(scc_filter(g), L, w, BUDGET)}
     key = {"L": L, "w": w, "budget": BUDGET, "repeats": CONFIG["repeats"], "strict": STRICT,
            "transfers": d.m}
     path = out_dir(name) / "scaling.json"
