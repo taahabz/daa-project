@@ -21,6 +21,7 @@ BUSY = BoundedSemaphore(1)
 BUDGET = 60            # seconds per search
 MAX_UPLOAD = 20 * 1024 * 1024
 MAX_TRANSFERS = 1_000_000
+## above this, the dashboard will be slow and may run out of memory
 
 
 def whole(payload, key, low, high):
