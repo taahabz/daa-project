@@ -107,6 +107,26 @@ python app.py
 
 Then open http://127.0.0.1:8765. The live analysis runs the detectors on a teaching example, on HI-Small, or on a CSV you upload; nothing leaves your computer. Without the server, open `dashboard/index.html` directly: everything except live analysis works offline.
 
+## Teaching example
+
+[examples/demo_Trans.csv](examples/demo_Trans.csv) has 16 transfers in IBM's format and shows the main idea at a glance:
+
+| Accounts | Transfers | Labelled | What it shows |
+|---|---|---|---|
+| A → B → C → A | 08:00, 08:07, 08:12 | Laundering | A loop in time order |
+| D → E → F → D | 09:00, 09:20, then F → D at 09:10 | Not laundering | A loop whose last step comes *before* the one it should follow, so money cannot have gone round it |
+| H → I, J, K, L, M → N | H pays five accounts in 9 minutes; all five pay N within the next hour and a half | Laundering | Scatter-gather (smurfing) |
+
+With 5 peers, 12 hops and a 96-hour window, the detectors give:
+
+| Detector | Flagged | Laundering | Why |
+|---|---|---|---|
+| A3 Structural | 6 | 3 | Finds both loops, because it ignores time |
+| A7 Temporal | 3 | 3 | Keeps only the loop in time order |
+| A5 joins | 10 | 10 | Joins H's fan-out to N's fan-in |
+
+The test suite checks these exact numbers.
+
 ## Paper
 
 `experiments/paper_figures.py` rebuilds the charts and tables from `results/`. Compile `paper/main.tex` with any LaTeX distribution, for example:
