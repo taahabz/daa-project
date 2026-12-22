@@ -1,6 +1,6 @@
 """Detection metrics. A detection is a set of flagged transfer ids."""
 
-
+## following is a bit of a hack to avoid circular imports, but it works because score.py is only used by app.py
 def transaction_scores(flagged, label, attempts):
     """Precision, recall and F1 against Is Laundering, plus recall over the
     laundering transfers that the patterns file lists."""
