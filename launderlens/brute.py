@@ -5,7 +5,7 @@ position. Deliberately simple and shares no code with the real algorithms.
 """
 from itertools import permutations, product
 
-
+## FOllowing functions are used by the dashboard to check the correctness of the other detectors on small graphs. They are deliberately simple and share no code with the real algorithms, so they can be used as a reference implementation.
 def vertex_cycles(n, edges, L=None):
     """All simple cycles of 2..L hops, smallest vertex first."""
     pairs = {(u, v) for u, v, _ in edges}
