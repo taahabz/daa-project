@@ -17,6 +17,14 @@ On IBM's HI-Small file (5,078,345 transfers, 0.1% laundering):
 
 The data is synthetic, and the settings were tuned on HI-Small. See the [paper](paper/LaunderLens.pdf) for the full results and limits.
 
+## Limitations
+
+- **The data is synthetic.** IBM's generator plants the same shapes these detectors look for, so the scores show what the methods can do, not real-world rates.
+- **HI-Small was used for both tuning and scoring**, so its scores are optimistic. LI-Small, scored with the same settings, is the fairer test: there A4 reaches 3.4% precision and the joins 62%.
+- **Most cycle flags are still false alarms.** Even with time order, about nine of ten transfers flagged by A4 are not labelled as laundering. Doubling precision matters at 0.1% laundering, but cycles alone are not enough.
+- **The last eight days of HI-Small are unusual.** They hold about 1,100 transfers, more than half of them laundering. Leaving them out lowers precision slightly (A4 to 8.2%, joins to 72%) and keeps the order of the methods.
+- **Amounts are not used.** A loop that returns almost all of its money looks the same as one that returns a fraction of it.
+
 ## What is here
 
 | Folder or file | Contents |
