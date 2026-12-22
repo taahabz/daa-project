@@ -5,7 +5,7 @@ from app import ROOT, execute
 
 DEMO = dict(dataset="demo", limit=1000, hops=12, hours=96, peers=5)
 
-
+## test that the demo dataset is still the same as when the examples were written
 def by_name(result):
     return {m["name"]: (m["flagged"], m["true_positives"]) for m in result["methods"]}
 
