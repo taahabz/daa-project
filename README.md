@@ -50,6 +50,29 @@ The data is synthetic, and the settings were tuned on HI-Small. See the [paper](
 | A7 | Loops-first temporal search | Same answer as A4, about 10 times faster at full size |
 | A6 | Brute force | Correctness check on tiny graphs |
 
+## Complexity
+
+Worst-case costs, as in Table I of the paper. All searches are iterative, without recursion.
+
+| # | Algorithm | Time | Extra space |
+|---|---|---|---|
+| A1 | Tarjan's SCC filter | O(n + m) | O(n) |
+| A2 | Johnson | O((n + m)(C + 1)) | O(n + m) |
+| A3 | Hop-bounded DFS | O(n · d^L) | O(L) |
+| A3w | A3 + window (control) | O(m · D_w^(L−1)) | O(L) |
+| A4 | Temporal search | O(m · d_w^(L−1) · log d) | O(L) |
+| A5 | Fan sweep | O(m log m) | O(m) |
+| A6 | Brute force (tests only) | O(n!) | O(n) |
+| A7 | Loops-first temporal | A3 + Σ O(s·ℓ·log s + T) | O(m + loops) |
+
+- n accounts, m transfers, C simple cycles, L the hop limit.
+- d is the most transfers leaving one account.
+- d_w and D_w are the most transfers that can extend a path within the window: d_w counts only later transfers, D_w counts all of them. Requiring time order (A4) shrinks the branching from D_w to d_w, which is why A4 finishes where A3w does not.
+- For each loop in A7, ℓ is its number of hops, s the transfers along it and T the transfers marked, with repeats.
+- Space excludes the graph and the output. A5's joins cost extra, depending on the partners of the flagged accounts.
+
+Measured growth on HI-Small (slope of log time against log transfers): A7 with SCC 0.89, A2 0.94, A4 with SCC 1.16, A3 1.18, A4 alone 1.34.
+
 ## Run the tests
 
 ```powershell
