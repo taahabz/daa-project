@@ -107,6 +107,19 @@ python app.py
 
 Then open http://127.0.0.1:8765. The live analysis runs the detectors on a teaching example, on HI-Small, or on a CSV you upload; nothing leaves your computer. Without the server, open `dashboard/index.html` directly: everything except live analysis works offline.
 
+## How to demo
+
+A five-minute run through the dashboard, needing only this repository:
+
+1. Run `python app.py` and open http://127.0.0.1:8765.
+2. **Search replay:** press *Play*. The same small graph is searched twice. A3 accepts any loop; A4 follows money only after it has arrived, so it skips the loop that runs backwards in time.
+3. **Live analysis:** choose *Teaching example (16 transfers)*, leave the defaults (5 for fan size) and press *Run analysis*. A3 flags 6 transfers, of which only 3 are laundering; A7 flags just those 3; the joins catch all 10 scatter-gather transfers. The next section explains why.
+4. **Flagged rings:** step through a ring with *Next transfer* to show money moving forward in time.
+5. **Runtime as the graph grows:** point out the lines that end early. Those searches did not finish at the next size, while A7 with the SCC filter handles all 5 million transfers in 1.5 seconds.
+6. **Detection quality** and **Attempts caught, by pattern:** the precision gain from time order, and the joins as the most precise detector.
+
+If HI-Small is in `data/raw/`, step 3 can also run on it. Keep *First transfers* at 1,000,000 or fewer.
+
 ## Teaching example
 
 [examples/demo_Trans.csv](examples/demo_Trans.csv) has 16 transfers in IBM's format and shows the main idea at a glance:
