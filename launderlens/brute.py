@@ -5,13 +5,19 @@ position. Deliberately simple and shares no code with the real algorithms.
 """
 from itertools import permutations, product
 
-## FOllowing functions are used by the dashboard to check the correctness of the other detectors on small graphs. They are deliberately simple and share no code with the real algorithms, so they can be used as a reference implementation.
+# tests/test_algorithms.py compares every real detector with these functions on
+# small random graphs. They try every possibility, so they are slow but easy to
+# trust, and they serve as the reference answer.
+
+
 def vertex_cycles(n, edges, L=None):
     """All simple cycles of 2..L hops, smallest vertex first."""
     pairs = {(u, v) for u, v, _ in edges}
     out = []
     for size in range(2, (L or n) + 1):
         for p in permutations(range(n), size):
+            # Each cycle appears once per rotation; keep only the rotation that
+            # starts at its smallest vertex. Then check every hop exists.
             if p[0] == min(p) and all((p[i - 1], p[i]) in pairs for i in range(size)):
                 out.append(p)
     return out
@@ -21,6 +27,8 @@ def _edge_cycles(n, edges, L):
     """Every choice of concrete transfers around every simple cycle."""
     for p in vertex_cycles(n, edges, min(L, n)):
         hops = [(p[i], p[(i + 1) % len(p)]) for i in range(len(p))]
+        # Two accounts may have several transfers between them, so take every
+        # combination: one transfer per hop.
         yield from product(*[[e for e, (u, v, _) in enumerate(edges) if (u, v) == h]
                              for h in hops])
 
@@ -41,6 +49,8 @@ def windowed(n, edges, L, w):
 def temporal(n, edges, L, w, strict=True):
     out = set()
     for c in windowed(n, edges, L, w):
+        # The money can start anywhere on the loop, so the cycle counts if any
+        # rotation has increasing times (non-decreasing when strict=False).
         for r in _rotations(c):
             ts = [edges[e][2] for e in r]
             if all(a < b or (not strict and a == b) for a, b in zip(ts, ts[1:])):
